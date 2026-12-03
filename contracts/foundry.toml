@@ -1,4 +1,8 @@
 [profile.default]
+fs_permissions = [
+    { access = "read-write", path = "./deployments.json" },
+    { access = "read-write", path = "./proposals.json" },
+]
 src = "src"
 test = "test"
 script = "script"
