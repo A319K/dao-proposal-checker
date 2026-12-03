@@ -32,6 +32,7 @@ contract Proposals is Script {
 
     // the whole json file so far. each _record call adds one proposal to it
     string json;
+    string proposalsJson;
 
     function run() external {
         require(block.chainid == 31337, "Proposals: local anvil only");
@@ -107,8 +108,8 @@ contract Proposals is Script {
         }
 
         // write it all out
+        json = vm.serializeString("root", "proposals", proposalsJson);
         vm.writeJson(json, OUT_PATH);
-        console.log("wrote", OUT_PATH);
     }
 
     // helpers
@@ -170,7 +171,8 @@ contract Proposals is Script {
         string memory obj = vm.serializeString(label, "description", description);
 
         // nest it inside the root object
-        json = vm.serializeString("root", label, obj);
+
+        proposalsJson = vm.serializeString("proposals", label, obj);
     }
 
     /// turns a uint array into a string array so big values stay exact in json

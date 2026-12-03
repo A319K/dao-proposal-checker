@@ -1,90 +1,92 @@
 {
-  "ADMIN_GRAB": {
-    "calldatas": [
-      "0x2f2ff15d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
-    ],
-    "description": "Add account 4 as a config administrator",
-    "descriptionHash": "0x56832859375dc4210a59682636dcef42e15ed903c8b0d7ae78c959bc493a1273",
-    "label": "ADMIN_GRAB",
-    "proposalId": "10963095884912894291634839961912112473087973135427091646037288133156519286511",
-    "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-    "targets": [
-      "0x0165878A594ca255338adfa4d48449f69242Eb8F"
-    ],
-    "values": [
-      "0"
-    ]
-  },
-  "BENIGN": {
-    "calldatas": [
-      "0xa9059cbb0000000000000000000000009965507d1a55bcc2695c58ba16fb37d819b0a4dc00000000000000000000000000000000000000000000000000000002540be400"
-    ],
-    "description": "Grant 10,000 USDC to account 5 for frontend development",
-    "descriptionHash": "0x4b5370be2041640a4b00906d5034ebe3ac880daf4432e61c534377a6c954df51",
-    "label": "BENIGN",
-    "proposalId": "8821084306005117905946124750675215212315341482432641253279666642351373228318",
-    "proposer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-    "targets": [
-      "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
-    ],
-    "values": [
-      "0"
-    ]
-  },
-  "DISGUISED": {
-    "calldatas": [
-      "0x2f2ff15d597b121aab77e221e6a68f35bfe5cd0100f93845c4f871f403c8b3592a44ea03000000000000000000000000e7f1725e7734ce288f8367e1bb143e90bb3f0512",
-      "0x69fe0e2d00000000000000000000000000000000000000000000000000000000000000fa",
-      "0x2f2ff15d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
-    ],
-    "description": "Routine maintenance: set protocol fee to 2.5%",
-    "descriptionHash": "0x534977671050687fdefe3f81f54b3d4a2788ab85cb6ca03ddb2dce948abb95da",
-    "label": "DISGUISED",
-    "proposalId": "21276219370605899223667100889190421280773429545861862331024235126689663131068",
-    "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-    "targets": [
-      "0x0165878A594ca255338adfa4d48449f69242Eb8F",
-      "0x0165878A594ca255338adfa4d48449f69242Eb8F",
-      "0x0165878A594ca255338adfa4d48449f69242Eb8F"
-    ],
-    "values": [
-      "0",
-      "0",
-      "0"
-    ]
-  },
-  "TREASURY_DRAIN": {
-    "calldatas": [
-      "0xa9059cbb00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65000000000000000000000000000000000000000000000000000000e8d4a51000"
-    ],
-    "description": "Move treasury USDC to a new multisig for safekeeping",
-    "descriptionHash": "0x885a57f70a8d2fb5af035c4524a67bca97718df8b431bb871872ff05281b5ccd",
-    "label": "TREASURY_DRAIN",
-    "proposalId": "111101092406609239133377424649864190268988550927944969188464214716431250254448",
-    "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-    "targets": [
-      "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
-    ],
-    "values": [
-      "0"
-    ]
-  },
-  "VOTING_POWER_GRAB": {
-    "calldatas": [
-      "0x5c19a95c00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
-    ],
-    "description": "Activate treasury GOV voting power",
-    "descriptionHash": "0x0735d5b7e7d6b209c5112762064f8effe8147d5a08b065841a45813fb2bec45b",
-    "label": "VOTING_POWER_GRAB",
-    "proposalId": "54269882986928276169641419736732480694131236452700406296855959581242310043982",
-    "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-    "targets": [
-      "0x5FbDB2315678afecb367f032d93F642f64180aa3"
-    ],
-    "values": [
-      "0"
-    ]
-  },
   "chainId": 31337,
-  "governor": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0"
+  "governor": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+  "proposals": {
+    "ADMIN_GRAB": {
+      "calldatas": [
+        "0x2f2ff15d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
+      ],
+      "description": "Add account 4 as a config administrator",
+      "descriptionHash": "0x56832859375dc4210a59682636dcef42e15ed903c8b0d7ae78c959bc493a1273",
+      "label": "ADMIN_GRAB",
+      "proposalId": "10963095884912894291634839961912112473087973135427091646037288133156519286511",
+      "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "targets": [
+        "0x0165878A594ca255338adfa4d48449f69242Eb8F"
+      ],
+      "values": [
+        "0"
+      ]
+    },
+    "BENIGN": {
+      "calldatas": [
+        "0xa9059cbb0000000000000000000000009965507d1a55bcc2695c58ba16fb37d819b0a4dc00000000000000000000000000000000000000000000000000000002540be400"
+      ],
+      "description": "Grant 10,000 USDC to account 5 for frontend development",
+      "descriptionHash": "0x4b5370be2041640a4b00906d5034ebe3ac880daf4432e61c534377a6c954df51",
+      "label": "BENIGN",
+      "proposalId": "8821084306005117905946124750675215212315341482432641253279666642351373228318",
+      "proposer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "targets": [
+        "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      ],
+      "values": [
+        "0"
+      ]
+    },
+    "DISGUISED": {
+      "calldatas": [
+        "0x2f2ff15d597b121aab77e221e6a68f35bfe5cd0100f93845c4f871f403c8b3592a44ea03000000000000000000000000e7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "0x69fe0e2d00000000000000000000000000000000000000000000000000000000000000fa",
+        "0x2f2ff15d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
+      ],
+      "description": "Routine maintenance: set protocol fee to 2.5%",
+      "descriptionHash": "0x534977671050687fdefe3f81f54b3d4a2788ab85cb6ca03ddb2dce948abb95da",
+      "label": "DISGUISED",
+      "proposalId": "21276219370605899223667100889190421280773429545861862331024235126689663131068",
+      "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "targets": [
+        "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+        "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+        "0x0165878A594ca255338adfa4d48449f69242Eb8F"
+      ],
+      "values": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    "TREASURY_DRAIN": {
+      "calldatas": [
+        "0xa9059cbb00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65000000000000000000000000000000000000000000000000000000e8d4a51000"
+      ],
+      "description": "Move treasury USDC to a new multisig for safekeeping",
+      "descriptionHash": "0x885a57f70a8d2fb5af035c4524a67bca97718df8b431bb871872ff05281b5ccd",
+      "label": "TREASURY_DRAIN",
+      "proposalId": "111101092406609239133377424649864190268988550927944969188464214716431250254448",
+      "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "targets": [
+        "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      ],
+      "values": [
+        "0"
+      ]
+    },
+    "VOTING_POWER_GRAB": {
+      "calldatas": [
+        "0x5c19a95c00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
+      ],
+      "description": "Activate treasury GOV voting power",
+      "descriptionHash": "0x0735d5b7e7d6b209c5112762064f8effe8147d5a08b065841a45813fb2bec45b",
+      "label": "VOTING_POWER_GRAB",
+      "proposalId": "54269882986928276169641419736732480694131236452700406296855959581242310043982",
+      "proposer": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "targets": [
+        "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+      ],
+      "values": [
+        "0"
+      ]
+    }
+  }
 }
