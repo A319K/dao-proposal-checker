@@ -50,15 +50,13 @@ contract GovTokenTest is Test {
 
     // 5. snapshots don't change when balances change later
     function test_PastVotesAreFrozen() public {
+        vm.roll(10);
         token.delegate(address(this));
-        uint256 snapshot = block.number;
 
-        vm.roll(block.number + 1);
+        vm.roll(11);
         token.transfer(bob, supply / 2);
 
-        vm.roll(block.number + 1);
-
-        assertEq(token.getPastVotes(address(this), snapshot), supply);
+        assertEq(token.getPastVotes(address(this), 10), supply);
         assertEq(token.getVotes(address(this)), supply / 2);
     }
 
