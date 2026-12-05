@@ -25,9 +25,11 @@ export async function fetchFromEvents(cfg: Config, client: PublicClient): Promis
   });
 }
 
-// Convenience path: proposals.json also holds chainId/governor metadata, so keep only entries with a targets array.
+// Convenience path: proposals live under a "proposals" key next to chainId/governor metadata.
+// Older files had them at the top level, so fall back to that; either way keep only entries with a targets array.
 export function fetchFromFile(cfg: Config): RawProposal[] {
-  const data = JSON.parse(readFileSync(cfg.proposalsFile, "utf8")) as Record<string, any>;
+  const raw = JSON.parse(readFileSync(cfg.proposalsFile, "utf8")) as Record<string, any>;
+  const data = (raw.proposals ?? raw) as Record<string, any>;
   return Object.entries(data)
     .filter(([, v]) => v && typeof v === "object" && Array.isArray(v.targets))
     .map(([key, v]) => ({ ...(v as RawProposal), label: (v as RawProposal).label ?? key }));
