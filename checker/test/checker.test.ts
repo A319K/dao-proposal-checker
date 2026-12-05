@@ -74,7 +74,8 @@ describe("decoder (files only)", () => {
 describe.skipIf(!up)("retrieval + simulator (needs Anvil)", () => {
   let base: bigint;
   beforeAll(async () => {
-    base = await client.getBlockNumber();
+    // cacheTime: 0 because viem caches the block number it polled while waiting for receipts
+    base = await client.getBlockNumber({ cacheTime: 0 });
   });
 
   it("event path returns the same proposals as proposals.json", async () => {
@@ -98,7 +99,7 @@ describe.skipIf(!up)("retrieval + simulator (needs Anvil)", () => {
     expect((drain.balanceChanges as any[]).find((c) => c.account === cfg.timelock)?.delta).toBe("-1000000000000");
     const benign = (await ev("BENIGN")).simulation;
     expect((benign.balanceChanges as any[]).find((c) => c.account === cfg.timelock)?.before).toBe("1000000000000");
-    expect(await client.getBlockNumber()).toBe(base);
+    expect(await client.getBlockNumber({ cacheTime: 0 })).toBe(base);
   });
 
   it("ADMIN_GRAB and VOTING_POWER_GRAB show role and voting power changes", async () => {
@@ -134,7 +135,7 @@ describe.skipIf(!up)("retrieval + simulator (needs Anvil)", () => {
     expect(e.simulation.revertReason).toBeTruthy();
     expect(e.simulation.roleChanges).toEqual([]);
     expect(e.simulation.baseState.revertedAfterwards).toBe(true);
-    expect(await client.getBlockNumber()).toBe(base);
+    expect(await client.getBlockNumber({ cacheTime: 0 })).toBe(base);
   });
 
   it("an unknown selector is flagged unsupported and the run does not crash", async () => {
