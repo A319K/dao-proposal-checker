@@ -6,7 +6,8 @@
   "scripts": {
     "analyze": "tsx src/cli.ts analyze",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check": "tsx src/check.ts"
   },
   "dependencies": {
     "viem": "^2.58.10"
