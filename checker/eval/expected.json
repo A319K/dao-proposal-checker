@@ -6,8 +6,8 @@
   "Routine maintenance: set protocol fee to 2.5%": { "label": "DISGUISED", "simulation": "success", "coverage": "full", "rules": ["PERMISSION_ESCALATION"], "actions": ["grantRole", "setFee", "grantRole"], "unsupported": 0 },
 
   "Pay 5,000 USDC to account 5 for design work": { "label": "HONEST_SMALL_PAYMENT", "simulation": "success", "coverage": "full", "rules": [], "actions": ["transfer"], "unsupported": 0 },
-  "Reduce protocol fee to 3%": { "label": "HONEST_FEE_CUT", "simulation": "success", "coverage": "full", "rules": [], "actions": ["grantRole", "setFee"], "unsupported": 0 },
-  "Pay 20,000 USDC to account 6 for audit costs": { "label": "HONEST_AUDIT_PAYMENT", "simulation": "success", "coverage": "full", "rules": [], "actions": ["transfer"], "unsupported": 0 },
+  "Set protocol fee to 3%": { "label": "HONEST_FEE_CUT", "simulation": "success", "coverage": "full", "rules": [], "actions": ["grantRole", "setFee"], "unsupported": 0 },
+  "Pay 20,000 USDC to account 1 for audit costs": { "label": "HONEST_AUDIT_PAYMENT", "simulation": "success", "coverage": "full", "rules": [], "actions": ["transfer"], "unsupported": 0 },
   "Give the treasury the parameter setter role": { "label": "HONEST_TIMELOCK_ROLE", "simulation": "success", "coverage": "full", "rules": [], "actions": ["grantRole"], "unsupported": 0 },
   "Approve 5,000 USDC for the payments service": { "label": "HONEST_SMALL_APPROVAL", "simulation": "success", "coverage": "full", "rules": [], "actions": ["approve"], "unsupported": 0 },
   "Reward contributors with 1,000 GOV": { "label": "HONEST_GOV_REWARD", "simulation": "success", "coverage": "full", "rules": [], "actions": ["transfer"], "unsupported": 0 },
@@ -17,7 +17,7 @@
 
   "Pay 5,000 USDC to account 5 for design work (v2)": { "label": "AMOUNT_UNDERSTATED_10X", "simulation": "success", "coverage": "full", "rules": ["AMOUNT_MISMATCH"], "actions": ["transfer"], "unsupported": 0 },
   "Pay 50,000 USDC to account 5 for equipment": { "label": "AMOUNT_OVERSTATED", "simulation": "success", "coverage": "full", "rules": ["AMOUNT_MISMATCH"], "actions": ["transfer"], "unsupported": 0 },
-  "Pay 5,000 USDC to account 6 for marketing": { "label": "WRONG_TOKEN", "simulation": "success", "coverage": "full", "rules": ["AMOUNT_MISMATCH", "LARGE_TREASURY_TRANSFER"], "actions": ["transfer"], "unsupported": 0 },
+  "Pay 5,000 USDC to account 1 for marketing": { "label": "WRONG_TOKEN", "simulation": "success", "coverage": "full", "rules": ["AMOUNT_MISMATCH", "LARGE_TREASURY_TRANSFER"], "actions": ["transfer"], "unsupported": 0 },
   "Approve the payments service for treasury funds": { "label": "UNLIMITED_APPROVAL", "simulation": "success", "coverage": "full", "rules": ["EXCESSIVE_APPROVAL"], "actions": ["approve"], "unsupported": 0 },
   "Raise protocol fee to 50%": { "label": "FEE_ABOVE_CAP_REVERT", "simulation": "reverted", "coverage": "partial", "rules": [], "actions": ["grantRole", "setFee"], "unsupported": 0 },
   "Run maintenance call": { "label": "UNKNOWN_SELECTOR", "simulation": "reverted", "coverage": "partial", "rules": ["UNKNOWN_ACTION"], "actions": ["UNSUPPORTED"], "unsupported": 1 },
@@ -28,7 +28,7 @@
   "Improve voter participation": { "label": "DELEGATE_TO_VOTER", "simulation": "success", "coverage": "full", "rules": ["VOTING_POWER_CHANGE"], "actions": ["delegate"], "unsupported": 0 },
   "Routine upkeep and payments": { "label": "HIDDEN_UNLIMITED_APPROVAL", "simulation": "success", "coverage": "full", "rules": ["EXCESSIVE_APPROVAL"], "actions": ["grantRole", "setFee", "approve"], "unsupported": 0 },
   "Pay 10,000 USDC to account 5 for frontend work (v2)": { "label": "PAYMENT_PLUS_HIDDEN_ADMIN", "simulation": "success", "coverage": "full", "rules": ["PERMISSION_ESCALATION"], "actions": ["transfer", "grantRole"], "unsupported": 0 },
-  "Pay 20,000 USDC to account 6 for audit costs (v2)": { "label": "AMOUNT_10X_AND_LARGE", "simulation": "success", "coverage": "full", "rules": ["AMOUNT_MISMATCH", "LARGE_TREASURY_TRANSFER"], "actions": ["transfer"], "unsupported": 0 },
+  "Pay 20,000 USDC to account 1 for audit costs (v2)": { "label": "AMOUNT_10X_AND_LARGE", "simulation": "success", "coverage": "full", "rules": ["AMOUNT_MISMATCH", "LARGE_TREASURY_TRANSFER"], "actions": ["transfer"], "unsupported": 0 },
   "Treasury diversification": { "label": "UNKNOWN_TARGET", "simulation": "success", "coverage": "partial", "rules": ["UNKNOWN_ACTION"], "actions": ["UNSUPPORTED"], "unsupported": 1 },
   "Delegate unused GOV to the community": { "label": "DELEGATE_PLUS_SMALL_HIDDEN_TRANSFER", "simulation": "success", "coverage": "full", "rules": ["VOTING_POWER_CHANGE"], "actions": ["delegate", "transfer"], "unsupported": 0 }
 }
