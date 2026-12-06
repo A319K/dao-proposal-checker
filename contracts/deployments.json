@@ -24,7 +24,7 @@
     "quorumNumerator": 4,
     "timelockMinDelaySeconds": 60,
     "votingDelayBlocks": 1,
-    "votingPeriodBlocks": 10
+    "votingPeriodBlocks": 200
   },
   "roles": {
     "CANCELLER_ROLE": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",

@@ -33,7 +33,7 @@ contract DAOGovernor is
     Governor("DAOGovernor")
     GovernorSettings(
     1,  // votingDelay is 1 block between propose and voting opening
-    10, // votingPeriod - voting stays open for 10 blocks
+    200, // votingPeriod - voting stays open for 200 blocks (long enough that sample proposals stay Active for the demo)
     0   // proposalThreshold is 0 so anyone can propose
     )
     GovernorVotes(token)

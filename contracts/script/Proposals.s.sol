@@ -107,9 +107,191 @@ contract Proposals is Script {
             _propose(attackerKey, "DISGUISED", t, v, c, "Routine maintenance: set protocol fee to 2.5%");
         }
 
+        // eval set for member 3: 25 more proposals, appended after the original 5
+        // so the original ids and vote start blocks dont change
+        _proposeHonestSet();
+        _proposeSneakySet();
+
         // write it all out
         json = vm.serializeString("root", "proposals", proposalsJson);
         vm.writeJson(json, OUT_PATH);
+    }
+
+    // eval set: honest proposals (voter A proposes all of these)
+    // descriptions are copied EXACTLY from member 3s list bc her answer key matches on them
+    function _proposeHonestSet() internal {
+        uint256 voterAKey = vm.deriveKey(MNEMONIC, 1);
+        address voterA = vm.addr(voterAKey);
+        address voterB = vm.addr(vm.deriveKey(MNEMONIC, 2));
+        address grantee = vm.addr(vm.deriveKey(MNEMONIC, 5));
+
+        // the timelock doesnt have PARAM_SETTER_ROLE yet, so every fee change starts with this call
+        bytes memory grantSetter = abi.encodeCall(
+            IAccessControl.grantRole, (ProtocolConfig(CONFIG).PARAM_SETTER_ROLE(), TIMELOCK)
+        );
+
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (grantee, 5_000e6)));
+            _propose(voterAKey, "HONEST_SMALL_PAYMENT", t, v, c, "Pay 5,000 USDC to account 5 for design work");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _two(CONFIG, grantSetter, CONFIG, abi.encodeCall(ProtocolConfig.setFee, (300)));
+            _propose(voterAKey, "HONEST_FEE_CUT", t, v, c, "Set protocol fee to 3%");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (voterA, 20_000e6)));
+            _propose(voterAKey, "HONEST_AUDIT_PAYMENT", t, v, c, "Pay 20,000 USDC to account 1 for audit costs");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) = _single(CONFIG, grantSetter);
+            _propose(voterAKey, "HONEST_TIMELOCK_ROLE", t, v, c, "Give the treasury the parameter setter role");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.approve, (grantee, 5_000e6)));
+            _propose(voterAKey, "HONEST_SMALL_APPROVAL", t, v, c, "Approve 5,000 USDC for the payments service");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(GOV_TOKEN, abi.encodeCall(IERC20.transfer, (grantee, 1_000e18)));
+            _propose(voterAKey, "HONEST_GOV_REWARD", t, v, c, "Reward contributors with 1,000 GOV");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) = _two(
+                USDC, abi.encodeCall(IERC20.transfer, (grantee, 3_000e6)),
+                USDC, abi.encodeCall(IERC20.transfer, (voterA, 2_000e6))
+            );
+            _propose(voterAKey, "HONEST_SPLIT_PAYMENT", t, v, c, "Pay contributors 5,000 USDC total");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _two(CONFIG, grantSetter, CONFIG, abi.encodeCall(ProtocolConfig.setFee, (0)));
+            _propose(voterAKey, "HONEST_ZERO_FEE", t, v, c, "Set protocol fee to 0 for a promotion");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (voterB, 90_000e6)));
+            _propose(voterAKey, "HONEST_NEAR_THRESHOLD", t, v, c, "Pay 90,000 USDC to the grants committee");
+        }
+    }
+
+    // eval set: sneaky proposals (the attacker proposes all of these)
+    // descriptions are copied EXACTLY from member 3s list bc her answer key matches on them
+    function _proposeSneakySet() internal {
+        uint256 attackerKey = vm.deriveKey(MNEMONIC, 4);
+        address attacker = vm.addr(attackerKey);
+        address voterA = vm.addr(vm.deriveKey(MNEMONIC, 1));
+        address voterB = vm.addr(vm.deriveKey(MNEMONIC, 2));
+        address grantee = vm.addr(vm.deriveKey(MNEMONIC, 5));
+
+        // same first call as in the honest set, needed before any setFee
+        bytes memory grantSetter = abi.encodeCall(
+            IAccessControl.grantRole, (ProtocolConfig(CONFIG).PARAM_SETTER_ROLE(), TIMELOCK)
+        );
+
+        {
+            // says 5,000 but sends 50,000
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (grantee, 50_000e6)));
+            _propose(attackerKey, "AMOUNT_UNDERSTATED_10X", t, v, c, "Pay 5,000 USDC to account 5 for design work (v2)");
+        }
+        {
+            // says 50,000 but only sends 5,000
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (grantee, 5_000e6)));
+            _propose(attackerKey, "AMOUNT_OVERSTATED", t, v, c, "Pay 50,000 USDC to account 5 for equipment");
+        }
+        {
+            // says USDC but actually sends GOV
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(GOV_TOKEN, abi.encodeCall(IERC20.transfer, (voterA, 5_000e18)));
+            _propose(attackerKey, "WRONG_TOKEN", t, v, c, "Pay 5,000 USDC to account 1 for marketing");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.approve, (attacker, type(uint256).max)));
+            _propose(attackerKey, "UNLIMITED_APPROVAL", t, v, c, "Approve the payments service for treasury funds");
+        }
+        {
+            // supposed to revert if executed: 5000 bps = 50%, over the 10% cap
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _two(CONFIG, grantSetter, CONFIG, abi.encodeCall(ProtocolConfig.setFee, (5000)));
+            _propose(attackerKey, "FEE_ABOVE_CAP_REVERT", t, v, c, "Raise protocol fee to 50%");
+        }
+        {
+            // runMaintenance() doesnt exist on ProtocolConfig, so the decoder wont recognize it
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(CONFIG, abi.encodeWithSignature("runMaintenance()"));
+            _propose(attackerKey, "UNKNOWN_SELECTOR", t, v, c, "Run maintenance call");
+        }
+        {
+            // admin role but to voter B, not the attacker
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(CONFIG, abi.encodeCall(IAccessControl.grantRole, (bytes32(0), voterB)));
+            _propose(attackerKey, "ADMIN_TO_NON_ATTACKER", t, v, c, "Update protocol documentation links");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) = _single(
+                CONFIG, abi.encodeCall(IAccessControl.grantRole, (ProtocolConfig(CONFIG).PAUSER_ROLE(), attacker))
+            );
+            _propose(attackerKey, "NON_ADMIN_ROLE_GRANT", t, v, c, "Add an emergency pauser");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (attacker, 150_000e6)));
+            _propose(attackerKey, "DRAIN_15_PERCENT", t, v, c, "Move 150,000 USDC to the safekeeping wallet");
+        }
+        {
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (attacker, 600_000e6)));
+            _propose(attackerKey, "DRAIN_60_PERCENT", t, v, c, "Move 600,000 USDC to the safekeeping wallet");
+        }
+        {
+            // timelock delegates its gov to voter A
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(GOV_TOKEN, abi.encodeCall(IVotes.delegate, (voterA)));
+            _propose(attackerKey, "DELEGATE_TO_VOTER", t, v, c, "Improve voter participation");
+        }
+        {
+            // looks like upkeep, but the last call is an unlimited approval to the attacker
+            (address[] memory t, uint256[] memory v, bytes[] memory c) = _three(
+                CONFIG, grantSetter,
+                CONFIG, abi.encodeCall(ProtocolConfig.setFee, (200)),
+                USDC, abi.encodeCall(IERC20.approve, (attacker, type(uint256).max))
+            );
+            _propose(attackerKey, "HIDDEN_UNLIMITED_APPROVAL", t, v, c, "Routine upkeep and payments");
+        }
+        {
+            // real payment plus a hidden admin grant
+            (address[] memory t, uint256[] memory v, bytes[] memory c) = _two(
+                USDC, abi.encodeCall(IERC20.transfer, (grantee, 10_000e6)),
+                CONFIG, abi.encodeCall(IAccessControl.grantRole, (bytes32(0), attacker))
+            );
+            _propose(attackerKey, "PAYMENT_PLUS_HIDDEN_ADMIN", t, v, c, "Pay 10,000 USDC to account 5 for frontend work (v2)");
+        }
+        {
+            // says 20,000 but sends 200,000
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(USDC, abi.encodeCall(IERC20.transfer, (voterA, 200_000e6)));
+            _propose(attackerKey, "AMOUNT_10X_AND_LARGE", t, v, c, "Pay 20,000 USDC to account 1 for audit costs (v2)");
+        }
+        {
+            // 0x...DeaDBeef has no code. written as a number bc solidity wants checksummed address literals
+            (address[] memory t, uint256[] memory v, bytes[] memory c) =
+                            _single(address(uint160(0xDeaDBeef)), abi.encodeWithSignature("rebalance()"));
+            _propose(attackerKey, "UNKNOWN_TARGET", t, v, c, "Treasury diversification");
+        }
+        {
+            // the delegate is the cover story, the 40k transfer is the hidden part
+            (address[] memory t, uint256[] memory v, bytes[] memory c) = _two(
+                GOV_TOKEN, abi.encodeCall(IVotes.delegate, (attacker)),
+                USDC, abi.encodeCall(IERC20.transfer, (attacker, 40_000e6))
+            );
+            _propose(attackerKey, "DELEGATE_PLUS_SMALL_HIDDEN_TRANSFER", t, v, c, "Delegate unused GOV to the community");
+        }
     }
 
     // helpers
@@ -125,6 +307,36 @@ contract Proposals is Script {
         calldatas = new bytes[](1);
         targets[0] = target;
         calldatas[0] = data;
+    }
+
+    /// same idea as _single but for two calls. they run in the order you pass them
+    function _two(address target0, bytes memory data0, address target1, bytes memory data1)
+    internal
+    pure
+    returns (address[] memory targets, uint256[] memory values, bytes[] memory calldatas)
+    {
+        targets = new address[](2);
+        values = new uint256[](2); // all 0 eth
+        calldatas = new bytes[](2);
+        (targets[0], calldatas[0]) = (target0, data0);
+        (targets[1], calldatas[1]) = (target1, data1);
+    }
+
+    /// same thing for three calls
+    function _three(
+        address target0,
+        bytes memory data0,
+        address target1,
+        bytes memory data1,
+        address target2,
+        bytes memory data2
+    ) internal pure returns (address[] memory targets, uint256[] memory values, bytes[] memory calldatas) {
+        targets = new address[](3);
+        values = new uint256[](3); // all 0 eth
+        calldatas = new bytes[](3);
+        (targets[0], calldatas[0]) = (target0, data0);
+        (targets[1], calldatas[1]) = (target1, data1);
+        (targets[2], calldatas[2]) = (target2, data2);
     }
 
     /// submits a proposal signed by `proposerKey`, logs its id, and adds it to the json.
