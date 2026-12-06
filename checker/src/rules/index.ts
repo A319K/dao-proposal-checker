@@ -2,12 +2,19 @@ import type { Config } from "../config";
 import type { Evidence } from "../evidence";
 import { assessCoverage } from "./coverage";
 import { permissionEscalation, unknownAction } from "./definitions";
+import { amountMismatch, excessiveApproval, largeTreasuryTransfer, votingPowerChange } from "./moneyRules";
 import type { Rule, RuleReport, Severity } from "./types";
 
 export type { Coverage, Rule, RuleReport, Severity, Warning } from "./types";
 
-// Add each new rule here as we build it.
-export const RULES: Rule[] = [permissionEscalation, unknownAction];
+export const RULES: Rule[] = [
+  largeTreasuryTransfer,
+  excessiveApproval,
+  permissionEscalation,
+  amountMismatch,
+  unknownAction,
+  votingPowerChange,
+];
 
 const order: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3 };
 

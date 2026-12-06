@@ -17,7 +17,7 @@ export const permissionEscalation: Rule = (ev, cfg) => {
   const out: Warning[] = [];
   const adminRole = cfg.deployments.roles.DEFAULT_ADMIN_ROLE;
 
-  ev.simulation.roleChanges.forEach((rc, i) => {
+  (ev.simulation.roleChanges as any[]).forEach((rc: any, i: number) => {
     if (rc.change !== "granted") return;
     if (same(rc.account, cfg.timelock)) return; // the timelock is the DAO's own executor
     const isAdmin = same(rc.roleId, adminRole);
@@ -32,7 +32,7 @@ export const permissionEscalation: Rule = (ev, cfg) => {
     });
   });
 
-  ev.simulation.events.forEach((e, i) => {
+  (ev.simulation.events as any[]).forEach((e: any, i: number) => {
     if (e.event !== "OwnershipTransferred") return;
     const newOwner = (e.args as any)?.newOwner;
     if (!newOwner || same(newOwner, cfg.timelock)) return;
