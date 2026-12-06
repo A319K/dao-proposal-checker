@@ -7,7 +7,8 @@
     "analyze": "tsx src/cli.ts analyze",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check": "tsx src/check.ts"
+    "check": "tsx src/check.ts",
+    "verify": "tsx src/verify-cli.ts"
   },
   "dependencies": {
     "viem": "^2.58.10"
