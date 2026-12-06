@@ -1,0 +1,23 @@
+{
+  "name": "dao-proposal-checker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "analyze": "tsx src/cli.ts analyze",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "tsx src/check.ts",
+    "verify": "tsx src/verify-cli.ts",
+    "eval": "tsx eval/run.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
