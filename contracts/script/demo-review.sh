@@ -31,8 +31,15 @@ ID=$(cast call "$RM" "latestReviewFor(uint256)(uint256)" "$PID")
 echo "   reviewId: $ID"; status "$ID"
 
 echo "2) account 5 (no role) tries to submit the analysis -> rejected"
-cast send "$RM" "submitAnalysis(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak analysis)" \
-  --mnemonic "$M" --mnemonic-index 5 2>&1 | grep -o "AccessControlUnauthorizedAccount([^)]*)" || true
+# some cast versions print the error name, others only its selector (0xe2517d3f), so check for either
+if OUT=$(cast send "$RM" "submitAnalysis(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak analysis)" \
+  --mnemonic "$M" --mnemonic-index 5 2>&1); then
+  echo "   NOT rejected (this should never happen)"; exit 1
+elif echo "$OUT" | grep -qE "AccessControlUnauthorizedAccount|0xe2517d3f"; then
+  echo "   rejected by the contract: AccessControlUnauthorizedAccount (account 5 doesnt have ANALYZER_ROLE)"
+else
+  echo "   rejected, but with an unexpected error:"; echo "$OUT" | tail -1
+fi
 
 echo "3) analyzer (account 6) submits the analysis hash"
 cast send "$RM" "submitAnalysis(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak analysis)" \
