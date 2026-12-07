@@ -102,3 +102,8 @@ code { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
 @media (hover: hover) and (pointer: fine) {
   .run-button:not(:disabled, :active):hover, .retry:not(:active):hover { background: var(--surface-muted); }
 }
+
+.onchain { margin-block: 20px; }
+.onchain-history { margin: 8px 0 0; padding-inline-start: 20px; font-size: var(--text-label); color: var(--muted); }
+.onchain-history li { margin-block: 2px; }
+.onchain-history code { font-size: var(--text-caption); }
