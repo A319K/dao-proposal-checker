@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# demo: one full review of the BENIGN proposal, each step sent from the right anvil account,
+# demo: one full review of a sample proposal, each step sent from the right anvil account,
 # plus one unauthorized submit that gets rejected.
+# uses HONEST_GOV_REWARD by default so it doesnt clash with proposals the dashboard demo reviews
+# (a proposal can only have one review). pick another with: ./contracts/script/demo-review.sh LABEL
 # run after: fresh anvil -> Deploy -> Proposals -> cast rpc anvil_mine 2
 # run from anywhere: ./contracts/script/demo-review.sh
 set -euo pipefail
@@ -9,7 +11,9 @@ cd "$(dirname "$0")/.."
 # anvils public test mnemonic. --mnemonic-index N picks account N
 M="test test test test test test test test test test test junk"
 RM=$(jq -r .contracts.ReviewManager deployments.json)
-PID=$(jq -r .proposals.BENIGN.proposalId proposals.json)
+LABEL=${1:-HONEST_GOV_REWARD}
+PID=$(jq -r ".proposals.$LABEL.proposalId" proposals.json)
+if [ "$PID" = "null" ]; then echo "no proposal labeled $LABEL in proposals.json"; exit 1; fi
 
 # getReview returns the whole struct. this is its shape so cast can decode it
 REVIEW_SIG="getReview(uint256)((uint256,uint256,uint8,uint8,bytes32,bytes32,bytes32[],uint8,bytes32,bytes32,bytes32,uint64,uint64))"
@@ -21,7 +25,7 @@ status() {
   echo "   status: $(jq -r ".reviewStatuses[$n]" deployments.json)"
 }
 
-echo "1) coordinator (account 0) opens a review of BENIGN"
+echo "1) coordinator (account 0) opens a review of $LABEL"
 cast send "$RM" "createReview(uint256,uint256)" "$PID" 0 --mnemonic "$M" --mnemonic-index 0 > /dev/null
 ID=$(cast call "$RM" "latestReviewFor(uint256)(uint256)" "$PID")
 echo "   reviewId: $ID"; status "$ID"

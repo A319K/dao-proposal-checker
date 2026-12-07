@@ -107,3 +107,12 @@ code { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
 .onchain-history { margin: 8px 0 0; padding-inline-start: 20px; font-size: var(--text-label); color: var(--muted); }
 .onchain-history li { margin-block: 2px; }
 .onchain-history code { font-size: var(--text-caption); }
+
+.dao { border-block-end: 1px solid var(--line); padding-block-end: 16px; }
+.dao summary { margin-block-end: 8px; }
+.dao-status { color: var(--muted); font-size: var(--text-label); }
+.dao-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 16px 24px; }
+.dao-heading { font-size: var(--text-label); font-weight: 600; margin-block-end: 4px; }
+.dao-list { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: var(--text-label); }
+.dao-list dt { color: var(--muted); }
+.dao-list dd { margin: 0; }
