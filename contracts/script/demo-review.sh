@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# demo: one full review of the BENIGN proposal, each step sent from the right anvil account,
+# plus one unauthorized submit that gets rejected.
+# run after: fresh anvil -> Deploy -> Proposals -> cast rpc anvil_mine 2
+# run from anywhere: ./contracts/script/demo-review.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# anvils public test mnemonic. --mnemonic-index N picks account N
+M="test test test test test test test test test test test junk"
+RM=$(jq -r .contracts.ReviewManager deployments.json)
+PID=$(jq -r .proposals.BENIGN.proposalId proposals.json)
+
+# getReview returns the whole struct. this is its shape so cast can decode it
+REVIEW_SIG="getReview(uint256)((uint256,uint256,uint8,uint8,bytes32,bytes32,bytes32[],uint8,bytes32,bytes32,bytes32,uint64,uint64))"
+
+# status number -> name, straight from deployments.json (same order as the enum)
+status() {
+  local n
+  n=$(cast call "$RM" "$REVIEW_SIG" "$1" | awk -F', ' '{print $3}')
+  echo "   status: $(jq -r ".reviewStatuses[$n]" deployments.json)"
+}
+
+echo "1) coordinator (account 0) opens a review of BENIGN"
+cast send "$RM" "createReview(uint256,uint256)" "$PID" 0 --mnemonic "$M" --mnemonic-index 0 > /dev/null
+ID=$(cast call "$RM" "latestReviewFor(uint256)(uint256)" "$PID")
+echo "   reviewId: $ID"; status "$ID"
+
+echo "2) account 5 (no role) tries to submit the analysis -> rejected"
+cast send "$RM" "submitAnalysis(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak analysis)" \
+  --mnemonic "$M" --mnemonic-index 5 2>&1 | grep -o "AccessControlUnauthorizedAccount([^)]*)" || true
+
+echo "3) analyzer (account 6) submits the analysis hash"
+cast send "$RM" "submitAnalysis(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak analysis)" \
+  --mnemonic "$M" --mnemonic-index 6 > /dev/null; status "$ID"
+
+echo "4) checker (account 7) submits the rule check hash"
+cast send "$RM" "submitCheck(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak check)" \
+  --mnemonic "$M" --mnemonic-index 7 > /dev/null; status "$ID"
+
+echo "5) explainer (account 8) submits the explanation hash"
+cast send "$RM" "submitExplanation(uint256,uint256,bytes32)" "$ID" "$PID" "$(cast keccak explanation)" \
+  --mnemonic "$M" --mnemonic-index 8 > /dev/null; status "$ID"
+
+echo "6) verifier (account 9) records a pass with the report + verification hashes"
+cast send "$RM" "recordVerification(uint256,uint256,bool,bytes32,bytes32)" "$ID" "$PID" true \
+  "$(cast keccak report)" "$(cast keccak verification)" --mnemonic "$M" --mnemonic-index 9 > /dev/null; status "$ID"
+
+echo "7) coordinator (account 0) publishes"
+cast send "$RM" "publish(uint256)" "$ID" --mnemonic "$M" --mnemonic-index 0 > /dev/null; status "$ID"
+
+echo "8) the whole review as stored on chain"
+cast call "$RM" "$REVIEW_SIG" "$ID"
+
+echo "9) public history: number of StatusChanged events for this contract"
+cast logs --from-block 0 --address "$RM" "StatusChanged(uint256 indexed,uint8,uint8)" | grep -c transactionHash
