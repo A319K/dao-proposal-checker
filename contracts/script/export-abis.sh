@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 forge build
 
 mkdir -p ../abis
-for c in GovToken MockUSDC DAOGovernor ProtocolConfig TimelockController; do
+for c in GovToken MockUSDC DAOGovernor ProtocolConfig TimelockController ReviewManager; do
   forge inspect "$c" abi --json > "../abis/$c.json"
   echo "wrote abis/$c.json"
 done

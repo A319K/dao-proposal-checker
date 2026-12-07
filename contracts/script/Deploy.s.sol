@@ -8,6 +8,8 @@ import {DAOGovernor} from "../src/DAOGovernor.sol";
 import {ProtocolConfig} from "../src/ProtocolConfig.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
+import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
+import {ReviewManager} from "../src/ReviewManager.sol";
 
 /// deploys and wires up the whole test dao on a local anvil chain
 ///   terminal 1: anvil
@@ -36,6 +38,7 @@ contract Deploy is Script {
     DAOGovernor public governor;
     ProtocolConfig public config;
     MockUSDC public usdc;
+    ReviewManager public reviewManager;
 
     // the chains block number when the script started. every deploy tx lands after this,
     // so teammates can scan for events starting here
@@ -45,6 +48,7 @@ contract Deploy is Script {
     // tests call deployDao() directly so they dont overwrite the file
     function run() external {
         deployDao();
+        deployReviewManager(); // after the whole dao, so the dao addresses and proposal ids dont change
         _writeDeployments();
     }
 
@@ -140,6 +144,26 @@ contract Deploy is Script {
         vm.stopBroadcast();
     }
 
+    // deploys the ReviewManager and hands each pipeline stage its own anvil account.
+    // runs AFTER deployDao() so every existing dao address stays the same.
+    // the deployer stays admin of the ReviewManager so it can swap agent accounts later
+    function deployReviewManager() public {
+        uint256 deployerKey = vm.deriveKey(MNEMONIC, 0);
+        address deployer = vm.addr(deployerKey);
+
+        vm.startBroadcast(deployerKey);
+        reviewManager = new ReviewManager(deployer, IGovernor(address(governor)));
+        reviewManager.grantRole(reviewManager.COORDINATOR_ROLE(), deployer); // account 0
+        reviewManager.grantRole(reviewManager.ANALYZER_ROLE(), _acct(6));
+        reviewManager.grantRole(reviewManager.CHECKER_ROLE(), _acct(7));
+        reviewManager.grantRole(reviewManager.EXPLAINER_ROLE(), _acct(8));
+        reviewManager.grantRole(reviewManager.VERIFIER_ROLE(), _acct(9));
+        reviewManager.grantRole(reviewManager.HUMAN_REVIEWER_ROLE(), _acct(2)); // voter B doubles as the human
+        vm.stopBroadcast();
+
+        console.log("ReviewManager:     ", address(reviewManager));
+    }
+
     //  sends eth from whoever is broadcasting (the deployer) to the timelock.
     // the timelock has a receive() function so a plain transfer works
     function _fundTreasuryEth() internal {
@@ -162,7 +186,10 @@ contract Deploy is Script {
         vm.serializeString(root, "tokens", _tokensJson());
         vm.serializeString(root, "treasury", _treasuryJson());
         vm.serializeString(root, "governance", _governanceJson());
-        string memory json = vm.serializeString(root, "roles", _rolesJson());
+        vm.serializeString(root, "roles", _rolesJson());
+        vm.serializeString(root, "reviewAgents", _reviewAgentsJson());
+        vm.serializeString(root, "reviewStatuses", _reviewStatuses());
+        string memory json = vm.serializeString(root, "reviewResolutions", _reviewResolutions());
 
         vm.writeJson(json, DEPLOYMENTS_PATH);
         console.log("wrote", DEPLOYMENTS_PATH);
@@ -175,7 +202,8 @@ contract Deploy is Script {
         vm.serializeAddress(o, "TimelockController", address(timelock));
         vm.serializeAddress(o, "DAOGovernor", address(governor));
         vm.serializeAddress(o, "ProtocolConfig", address(config));
-        return vm.serializeAddress(o, "MockUSDC", address(usdc));
+        vm.serializeAddress(o, "MockUSDC", address(usdc));
+        return vm.serializeAddress(o, "ReviewManager", address(reviewManager));
     }
 
     // who is who. accounts 6-9 are reserved so theyre not in here
@@ -238,6 +266,37 @@ contract Deploy is Script {
         vm.serializeBytes32(o, "EXECUTOR_ROLE", timelock.EXECUTOR_ROLE());
         vm.serializeBytes32(o, "CANCELLER_ROLE", timelock.CANCELLER_ROLE());
         vm.serializeBytes32(o, "PARAM_SETTER_ROLE", config.PARAM_SETTER_ROLE());
-        return vm.serializeBytes32(o, "PAUSER_ROLE", config.PAUSER_ROLE());
+        vm.serializeBytes32(o, "PAUSER_ROLE", config.PAUSER_ROLE());
+        // review manager roles
+        vm.serializeBytes32(o, "COORDINATOR_ROLE", reviewManager.COORDINATOR_ROLE());
+        vm.serializeBytes32(o, "ANALYZER_ROLE", reviewManager.ANALYZER_ROLE());
+        vm.serializeBytes32(o, "CHECKER_ROLE", reviewManager.CHECKER_ROLE());
+        vm.serializeBytes32(o, "EXPLAINER_ROLE", reviewManager.EXPLAINER_ROLE());
+        vm.serializeBytes32(o, "VERIFIER_ROLE", reviewManager.VERIFIER_ROLE());
+        return vm.serializeBytes32(o, "HUMAN_REVIEWER_ROLE", reviewManager.HUMAN_REVIEWER_ROLE());
+    }
+
+    // which anvil account plays each pipeline stage
+    function _reviewAgentsJson() internal returns (string memory) {
+        string memory o = "reviewAgents";
+        vm.serializeAddress(o, "coordinator", _acct(0));
+        vm.serializeAddress(o, "analyzer", _acct(6));
+        vm.serializeAddress(o, "checker", _acct(7));
+        vm.serializeAddress(o, "explainer", _acct(8));
+        vm.serializeAddress(o, "verifier", _acct(9));
+        return vm.serializeAddress(o, "humanReviewer", _acct(2));
+    }
+
+    // enum names in order, so index i in the json = value i on chain
+    function _reviewStatuses() internal pure returns (string[] memory s) {
+        s = new string[](10);
+        (s[0], s[1], s[2], s[3], s[4]) = ("NONE", "CREATED", "ANALYZED", "CHECKED", "EXPLAINED");
+        (s[5], s[6], s[7], s[8], s[9]) = ("VERIFIED", "PUBLISHED", "NEEDS_REVIEW", "FAILED", "CLOSED");
+    }
+
+    function _reviewResolutions() internal pure returns (string[] memory s) {
+        s = new string[](5);
+        (s[0], s[1], s[2]) = ("NONE", "ACCEPTED_CORRECTED", "UNRESOLVED");
+        (s[3], s[4]) = ("OUT_OF_COVERAGE", "REANALYSIS_REQUESTED");
     }
 }
