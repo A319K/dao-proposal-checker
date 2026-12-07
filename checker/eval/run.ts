@@ -46,8 +46,8 @@ for (const [desc, exp] of Object.entries(key)) {
   if (ev.simulation.status === exp.simulation) simOk++; else issues.push(`${exp.label}: simulation expected ${exp.simulation}, got ${ev.simulation.status}`);
   if (rep.coverage === exp.coverage) covOk++; else issues.push(`${exp.label}: coverage expected ${exp.coverage}, got ${rep.coverage}`);
   const gotActions = ev.decodedActions.map((a: any) => (a.supported ? a.function : "UNSUPPORTED"));
-  if (JSON.stringify(gotActions) === JSON.stringify(exp.actions) && ev.unsupported.length === exp.unsupported) decodeOk++;
-  else issues.push(`${exp.label}: decoding expected [${exp.actions}] / ${exp.unsupported} unsupported, got [${gotActions}] / ${ev.unsupported.length}`);
+  if (JSON.stringify(gotActions) === JSON.stringify(exp.actions) && new Set(ev.unsupported.map((u: any) => u.index)).size === exp.unsupported) decodeOk++;
+  else issues.push(`${exp.label}: decoding expected [${exp.actions}] / ${exp.unsupported} unsupported, got [${gotActions}] / ${new Set(ev.unsupported.map((u: any) => u.index)).size}`);
 
   // Cases whose simulation did not succeed are reported separately and kept out of rule precision/recall.
   if (exp.simulation !== "success") {

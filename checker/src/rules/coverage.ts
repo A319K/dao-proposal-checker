@@ -25,7 +25,7 @@ export function assessCoverage(ev: Evidence): { coverage: Coverage; notes: strin
   }
   if (ev.unsupported.length > 0) {
     lower("partial");
-    notes.push(`${ev.unsupported.length} action(s) could not be interpreted.`);
+    notes.push(`${new Set(ev.unsupported.map((u: any) => u.index)).size} action(s) could not be interpreted.`);
   }
   if (ev.errors.length > 0) {
     lower("partial");

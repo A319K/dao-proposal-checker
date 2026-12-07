@@ -1,7 +1,8 @@
 import type { Config } from "../config";
 import type { Evidence } from "../evidence";
 import { assessCoverage } from "./coverage";
-import { permissionEscalation, unknownAction } from "./definitions";
+import { permissionEscalation } from "./definitions";
+import { unknownAction } from "./unknownAction";
 import { amountMismatch, excessiveApproval, largeTreasuryTransfer, votingPowerChange } from "./moneyRules";
 import type { Rule, RuleReport, Severity } from "./types";
 

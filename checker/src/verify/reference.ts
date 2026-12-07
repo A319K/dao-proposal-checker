@@ -15,11 +15,19 @@ export function buildReferenceReport(ev: Evidence, evidenceText: string, cfg: Co
   const base = { token: null, amount: null, from: null, to: null, role: null };
 
   const bcs = list(sim.balanceChanges);
-  for (const b of bcs) {
+  const senders = bcs.filter((b) => big(b.delta) < 0n);
+  for (const b of senders) {
     const d = big(b.delta);
-    if (d >= 0n) continue;
     const recv = bcs.find((x) => big(x.delta) === -d && x.token === b.token);
     claims.push({ ...base, type: "transfer", token: b.token, amount: abs(d).toString(), from: b.account, to: recv?.account ?? null });
+  }
+  // Recipients not yet covered, e.g. one sender paying several people.
+  for (const b of bcs) {
+    const d = big(b.delta);
+    if (d <= 0n) continue;
+    if (claims.some((c) => c.type === "transfer" && c.token === b.token && c.to === b.account && c.amount === d.toString())) continue;
+    const sameToken = senders.filter((s) => s.token === b.token);
+    claims.push({ ...base, type: "transfer", token: b.token, amount: d.toString(), from: sameToken.length === 1 ? sameToken[0].account : null, to: b.account });
   }
   for (const x of list(sim.allowanceChanges)) {
     if (big(x.after) > big(x.before)) claims.push({ ...base, type: "approval", token: x.token, amount: String(x.after), from: x.owner, to: x.spender });
