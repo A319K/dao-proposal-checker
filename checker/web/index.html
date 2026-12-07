@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff">
+    <title>DAO Proposal Checker</title>
+    <link rel="stylesheet" href="/dashboard.css">
+    <script type="module" src="/dashboard.js"></script>
+  </head>
+  <body>
+    <header class="shell topbar">
+      <h1>DAO Proposal Checker</h1>
+    </header>
+
+    <main class="shell workspace">
+      <form id="checker" class="controls">
+        <div class="proposal-field">
+          <label for="proposal">Proposal</label>
+          <select id="proposal" name="proposal" disabled>
+            <option value="">Loading proposals…</option>
+          </select>
+        </div>
+        <button type="submit" id="run" class="run-button" disabled>Run security checks</button>
+        <div id="load-error" class="load-error" hidden>
+          <p id="load-message" role="status"></p>
+          <button type="button" id="retry" class="retry">Retry</button>
+        </div>
+      </form>
+      <p id="run-status" class="run-status" role="status" hidden></p>
+
+      <section id="results" class="results" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <h2 id="results-title">Security results</h2>
+          <dl id="analysis-status" class="analysis-status" hidden>
+            <div class="status-item">
+              <dt>Simulation</dt>
+              <dd id="simulation-status"></dd>
+            </div>
+            <div class="status-item">
+              <dt>Coverage</dt>
+              <dd id="coverage-status"></dd>
+            </div>
+          </dl>
+        </div>
+        <p id="analysis-error" class="analysis-error" hidden></p>
+        <div id="result-content" hidden>
+          <section id="human-review" class="human-review" aria-labelledby="human-review-title" hidden>
+            <h3 id="human-review-title" class="section-title">Needs human review</h3>
+            <ul id="coverage-notes" class="coverage-notes"></ul>
+          </section>
+          <section id="findings" aria-label="Security findings"></section>
+          <div class="comparison">
+            <section aria-labelledby="proposal-description-title">
+              <h3 id="proposal-description-title" class="section-title">What the proposal says</h3>
+              <p id="proposal-description" dir="auto"></p>
+            </section>
+            <section aria-labelledby="explanation-title">
+              <div class="explanation-heading">
+                <h3 id="explanation-title" class="section-title">What it would do</h3>
+                <p class="explanation-meta">AI explanation</p>
+              </div>
+              <p id="explanation-message" role="status"></p>
+            </section>
+          </div>
+          <details id="result-details" class="result-details">
+            <summary>Details</summary>
+            <div class="technical-details">
+              <section aria-labelledby="decoded-actions-title">
+                <h3 id="decoded-actions-title" class="section-title">Decoded actions</h3>
+                <div id="decoded-actions"></div>
+              </section>
+              <section aria-labelledby="raw-evidence-title">
+                <h3 id="raw-evidence-title" class="section-title">Raw evidence</h3>
+                <pre id="raw-evidence" tabindex="0" aria-label="Raw proposal evidence"></pre>
+              </section>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

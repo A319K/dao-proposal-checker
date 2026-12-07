@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dashboard": "node --env-file-if-exists=.env --import tsx src/dashboard.ts",
     "analyze": "tsx src/cli.ts analyze",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
