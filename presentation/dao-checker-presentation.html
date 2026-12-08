@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAO Governance Proposal Security Checker · CS559 Fall 2026</title>
+<style>
+/* two themes: "paper" (default) and "night". press T to switch */
+:root, [data-theme="paper"] {
+  --bg: #efebe2; --page: #f8f5ee; --card: #fffdf8; --elev: #f1ece1;
+  --ink: #16213a; --ink2: #4a5570; --ink3: #8a8f9c;
+  --line: rgba(22,33,58,.12); --line2: rgba(22,33,58,.22);
+  --frame: #1d3461;
+  --acc: #f2b134; --acc-ink: #9a6400; --acc-soft: #fbefd2; --acc-line: rgba(201,138,0,.55);
+  --red: #c0392b; --red-solid: #d64534; --red-soft: #fbe7e3;
+  --green: #1e7a4f; --green-solid: #23955f; --green-soft: #e2f3ea;
+  --dots: rgba(22,33,58,.10);
+  --hard: 3px 3px 0 rgba(22,33,58,.10);
+}
+[data-theme="night"] {
+  --bg: #0a1020; --page: #0e1628; --card: #141e35; --elev: #1a2540;
+  --ink: #ecf0f8; --ink2: #a8b2c8; --ink3: #6e7890;
+  --line: rgba(168,180,210,.14); --line2: rgba(168,180,210,.26);
+  --frame: #8ea6dc;
+  --acc: #f5b83d; --acc-ink: #f5b83d; --acc-soft: rgba(245,184,61,.12); --acc-line: rgba(245,184,61,.5);
+  --red: #ff7a6b; --red-solid: #ef5a49; --red-soft: rgba(239,90,73,.14);
+  --green: #46d49a; --green-solid: #2fb57c; --green-soft: rgba(47,181,124,.14);
+  --dots: rgba(168,180,210,.09);
+  --hard: 3px 3px 0 rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); transition: background .4s;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+::selection { background: rgba(242,177,52,.4); }
+
+/* stage: 1280x720 slides scaled to the window */
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#deck { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: center center;
+  background: var(--page); border-radius: 6px; box-shadow: 0 30px 80px -30px rgba(10,16,32,.45); overflow: hidden; transition: background .4s; }
+#deck::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(var(--dots) 1.2px, transparent 1.3px); background-size: 24px 24px; }
+#deck::after { content: ""; position: absolute; top: 0; bottom: 0; left: 46px; width: 2px; background: var(--acc); opacity: .55; pointer-events: none; }
+
+/* slides arrive like blocks appended to a chain: in from the right, out to the left */
+.slide { position: absolute; inset: 0; width: 1280px; height: 720px; padding: 50px 80px 74px 92px;
+  display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateX(70px); filter: blur(4px);
+  transition: opacity .5s ease, transform .65s cubic-bezier(.2,.9,.25,1), filter .5s ease, visibility 0s .65s; }
+.slide.active { opacity: 1; visibility: visible; transform: none; filter: none;
+  transition: opacity .5s ease .08s, transform .65s cubic-bezier(.2,.9,.25,1) .08s, filter .5s ease .08s; }
+.slide.past { transform: translateX(-70px); }
+
+/* type */
+.serif, .slide h1, .card h3, .stat .v, .desc { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.eyebrow { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; letter-spacing: .08em;
+  color: var(--acc-ink); margin-bottom: 10px; display: flex; align-items: center; gap: 12px; text-transform: uppercase; }
+.eyebrow .ix { color: var(--ink3); }
+.slide h1 { font-size: 44px; line-height: 1.1; margin: 0 0 26px; font-weight: 700; letter-spacing: -.01em; }
+.grad { color: var(--acc-ink); }
+.body { font-size: 24px; line-height: 1.42; flex: 1; min-height: 0; }
+.muted { color: var(--ink2); } .small { font-size: 20px; } .xs { font-size: 17px; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.red { color: var(--red); } .green { color: var(--green); } .accent { color: var(--acc-ink); }
+b, strong { font-weight: 650; }
+ul.b { margin: 0; padding: 0; list-style: none; }
+ul.b li { position: relative; padding-left: 28px; margin: 0 0 14px; }
+ul.b li::before { content: ""; position: absolute; left: 4px; top: .5em; width: 9px; height: 9px; background: var(--acc); transform: rotate(45deg); }
+
+/* reveal */
+.r { opacity: 0; transform: translateY(14px); }
+.active .r { animation: rise .6s cubic-bezier(.2,.9,.25,1) forwards; animation-delay: calc(var(--d, 0) * 105ms + 200ms); }
+@keyframes rise { to { opacity: 1; transform: none } }
+
+/* components */
+.cols { display: grid; gap: 24px; } .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); }
+.card { background: var(--card); border: 1.5px solid var(--line2); border-radius: 12px; padding: 22px 24px; box-shadow: var(--hard); }
+.card h3 { margin: 0 0 10px; font-size: 24px; font-weight: 700; }
+.card.soft { background: var(--elev); box-shadow: none; border-color: var(--line); }
+.card.risk { border-color: var(--red-solid); box-shadow: 3px 3px 0 var(--red-soft); background: linear-gradient(180deg, var(--red-soft), var(--card) 70%); }
+.card.safe { border-color: var(--green-solid); box-shadow: 3px 3px 0 var(--green-soft); background: linear-gradient(180deg, var(--green-soft), var(--card) 70%); }
+.card.acc  { border-color: var(--acc-line); box-shadow: 3px 3px 0 var(--acc-soft); background: linear-gradient(180deg, var(--acc-soft), var(--card) 70%); }
+.tag { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); margin-bottom: 10px; }
+.callline { margin-top: auto; font-size: 23px; font-weight: 650; padding: 15px 22px 15px 26px; border-radius: 10px; position: relative; overflow: hidden;
+  background: var(--acc-soft); border: 1.5px solid var(--acc-line); }
+.callline::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--acc); }
+.callline.risk { background: var(--red-soft); border-color: var(--red-solid); }
+.callline.risk::before { background: var(--red-solid); }
+.active .callline::before { transform-origin: top; animation: growy .6s cubic-bezier(.2,.9,.25,1) both; animation-delay: inherit; }
+@keyframes growy { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 999px; font-size: 15px; font-weight: 600;
+  border: 1.5px solid var(--line2); color: var(--ink2); background: var(--card); }
+.pill .dot { width: 9px; height: 9px; border-radius: 3px; transform: rotate(45deg); }
+table.t { border-collapse: collapse; width: 100%; font-size: 21px; }
+table.t th, table.t td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t th { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); font-weight: 600; }
+table.t tr.r td:first-child { color: var(--frame); font-weight: 600; }
+
+/* corner chrome: presenter (with initial), block number + hash of the slide title */
+.presenter { position: absolute; left: 92px; bottom: 24px; font-size: 14.5px; color: var(--ink2); display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.presenter .av { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 12.5px; font-weight: 800; background: var(--av, var(--frame)); }
+.num { position: absolute; right: 40px; bottom: 26px; font-size: 13px; color: var(--ink3); font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .03em; }
+.num b { color: var(--ink2); font-weight: 600; }
+.notes { display: none; }
+
+/* the chain: one block per slide, bottom center */
+#chain { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; z-index: 5; }
+#chain i { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--line2); background: transparent; cursor: pointer; transition: all .3s; position: relative; }
+#chain i + i { margin-left: 6px; }
+#chain i + i::before { content: ""; position: absolute; right: 100%; top: 3.5px; width: 6px; height: 1.5px; background: var(--line2); }
+#chain i.done { background: var(--frame); border-color: var(--frame); }
+#chain i.cur { background: var(--acc); border-color: var(--acc); transform: scale(1.35); box-shadow: 0 0 0 4px var(--acc-soft); }
+#chain i.appx { border-style: dashed; }
+#chain.dark i { border-color: rgba(255,255,255,.3); }
+#chain.dark i.done { background: #c9d4ee; border-color: #c9d4ee; }
+#chain.dark i.cur { background: var(--acc); border-color: var(--acc); }
+
+/* svg diagram vocabulary */
+svg text { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+.bx { fill: var(--card); stroke: var(--line2); stroke-width: 1.5; }
+.bx.acc { stroke: var(--frame); stroke-width: 2; }
+.bx.accf { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 2.5; }
+.bx.ok { fill: var(--green-soft); stroke: var(--green-solid); stroke-width: 2; }
+.bx.okf { fill: var(--green-solid); stroke: var(--green-solid); }
+.bx.risk { fill: var(--red-soft); stroke: var(--red-solid); stroke-width: 2; }
+.bx.mute { fill: var(--elev); stroke: var(--line2); }
+.bx.white { fill: var(--page); stroke: none; }
+.t { fill: var(--ink); } .tm { fill: var(--ink2); } .ta { fill: var(--acc-ink); } .tr { fill: var(--red); } .tg { fill: var(--green); } .tw { fill: #fff; }
+.ar { stroke: var(--ink3); stroke-width: 2.5; fill: none; }
+.arr { stroke: var(--red-solid); stroke-width: 2.5; fill: none; }
+.ard { stroke: var(--acc); stroke-width: 2.5; fill: none; stroke-dasharray: 6 7; }
+.arm { stroke: var(--ink3); stroke-width: 2; fill: none; stroke-dasharray: 5 6; }
+.active .ard, .active .arm { animation: dashmove 1s linear infinite; }
+.mk { fill: var(--ink3); } .mkA { fill: var(--acc); } .mkR { fill: var(--red-solid); }
+@keyframes dashmove { to { stroke-dashoffset: -13 } }
+.pop { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.active .pop { animation: pop .5s cubic-bezier(.3,1.5,.6,1) forwards; animation-delay: calc(var(--d, 0) * 125ms + .35s); }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.85) } to { opacity: 1; transform: none } }
+.fade { opacity: 0; }
+.active .fade { animation: fadein .5s ease forwards; animation-delay: calc(var(--d, 0) * 125ms + .35s); }
+@keyframes fadein { to { opacity: 1 } }
+.active .glow { animation: redpulse 2.4s ease-in-out 2s infinite; }
+@keyframes redpulse { 0%,100% { stroke-width: 2 } 50% { stroke-width: 5 } }
+.token { opacity: 0; fill: var(--acc); }
+.active .token { animation: travel 5.5s cubic-bezier(.45,0,.55,1) 2.2s infinite; }
+@keyframes travel { 0% { opacity: 0; transform: translateX(0) } 6% { opacity: 1 } 88% { opacity: 1; transform: translateX(1010px) } 100% { opacity: 0; transform: translateX(1010px) } }
+
+/* section slides (title, questions, appendix): always dark navy, calldata drifting in the background */
+.slide.section { background: #0f1a33; color: #f4efe4; justify-content: center; align-items: flex-start; text-align: left; padding-left: 120px; }
+.slide.section .calldata { position: absolute; inset: -40px 0 0 0; overflow: hidden; pointer-events: none; z-index: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; line-height: 26px; color: rgba(201,212,238,.07); white-space: nowrap; word-break: break-all;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 100%); }
+.active .calldata div { animation: scrollup 60s linear infinite; }
+@keyframes scrollup { to { transform: translateY(-50%) } }
+.slide.section > *:not(.calldata):not(.presenter):not(.num) { position: relative; z-index: 1; }
+.slide.section .presenter, .slide.section .num { z-index: 1; }
+.slide.section .eyebrow { color: var(--acc); }
+.slide.section h1 { color: #f8f4ea; font-size: 66px; line-height: 1.04; max-width: 1000px; margin-bottom: 22px; }
+.slide.section .grad { color: #f5b83d; }
+.slide.section .sub { font-size: 26px; color: #b9c3db; max-width: 860px; margin-bottom: 40px; line-height: 1.45; }
+.slide.section .presenter { color: #b9c3db; }
+.slide.section .num, .slide.section .num b { color: #7f8bab; }
+.team { display: flex; gap: 12px; flex-wrap: wrap; max-width: 1000px; }
+.team .pill { background: rgba(255,255,255,.05); border-color: rgba(201,212,238,.22); color: #f4efe4; font-size: 17px; padding: 9px 17px; }
+.team .pill .role { color: #8f9bb9; font-weight: 500; }
+.seal { width: 86px; height: 86px; margin-bottom: 30px; position: relative; }
+.seal svg { display: block; }
+.active .seal .blk { animation: blkin .45s cubic-bezier(.3,1.5,.6,1) both; }
+.active .seal .blk:nth-of-type(2) { animation-delay: .15s; } .active .seal .blk:nth-of-type(3) { animation-delay: .3s; }
+@keyframes blkin { from { opacity: 0; transform: translateY(-14px) } to { opacity: 1; transform: none } }
+.foot { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; color: #7f8bab; letter-spacing: .04em; margin-top: 36px; }
+
+/* problem slide */
+.desc { font-size: 30px; line-height: 1.32; padding: 22px 24px; border-radius: 10px; background: var(--elev); border: 1.5px dashed var(--line2); font-style: italic; }
+.call { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 19px; padding: 13px 16px; border-radius: 8px;
+  background: var(--elev); border: 1.5px solid var(--line); margin-bottom: 12px; display: flex; gap: 14px; position: relative; }
+.call .i { color: var(--ink3); }
+.call.bad { background: var(--red-soft); color: var(--red); border-color: var(--red-solid); font-weight: 600; }
+.hidden-tag { position: absolute; right: -34px; top: -26px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: .14em; font-weight: 800;
+  padding: 5px 11px; border: 3px solid var(--red-solid); color: var(--red-solid); border-radius: 6px; background: var(--card); transform: rotate(-8deg); opacity: 0; }
+.active .hidden-tag { animation: stamp .45s cubic-bezier(.3,1.6,.5,1) 2s forwards; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(2.4) } to { opacity: 1; transform: rotate(-8deg) scale(1) } }
+
+/* numbered steps (demo) */
+.steps { display: flex; flex-direction: column; gap: 13px; }
+.step { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border-radius: 10px; background: var(--card); border: 1.5px solid var(--line2); box-shadow: var(--hard); }
+.step .n { flex: none; width: 36px; height: 36px; border-radius: 9px; background: var(--frame); color: var(--page); font-family: ui-monospace, Menlo, monospace;
+  font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+
+/* results */
+.stat .k { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); }
+.stat .v { font-size: 44px; font-weight: 700; margin: 4px 0 6px; line-height: 1.05; font-variant-numeric: tabular-nums lining-nums; }
+.stat .d { font-size: 16.5px; color: var(--ink2); line-height: 1.4; }
+.stat.placeholder { border: 2px dashed var(--line2); box-shadow: none; background: repeating-linear-gradient(135deg, transparent 0 12px, var(--elev) 12px 24px); }
+.stat.placeholder .v { color: var(--ink3); font-size: 34px; }
+.meter { height: 6px; border-radius: 6px; background: var(--elev); overflow: hidden; margin-top: 10px; }
+.meter i { display: block; height: 100%; border-radius: 6px; background: var(--green-solid); transform: scaleX(0); transform-origin: left; }
+.active .meter i { animation: growx 1.2s cubic-bezier(.2,.9,.25,1) .8s forwards; }
+@keyframes growx { to { transform: scaleX(var(--w, 1)) } }
+.live { width: 9px; height: 9px; border-radius: 50%; background: var(--acc); display: inline-block; animation: livepulse 1.6s ease-in-out infinite; }
+@keyframes livepulse { 0%,100% { box-shadow: 0 0 0 0 rgba(242,177,52,.55) } 50% { box-shadow: 0 0 0 7px rgba(242,177,52,0) } }
+
+/* screenshot slides */
+.shotwrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.shot { position: relative; display: inline-block; line-height: 0; }
+.shot img { display: block; max-width: 1100px; max-height: 490px; border: 1.5px solid var(--line2); border-radius: 10px; box-shadow: var(--hard); }
+.shot .ph { display: none; }
+.shot.missing img { display: none; }
+.shot.missing .ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  width: 980px; height: 470px; border: 2px dashed var(--line2); border-radius: 12px; color: var(--ink2); font-size: 21px; line-height: 1.45;
+  text-align: center; padding: 40px; background: repeating-linear-gradient(135deg, transparent 0 12px, var(--elev) 12px 24px); }
+.shot.missing .ph b { color: var(--ink); font-family: ui-monospace, Menlo, monospace; }
+.shot.missing .ph code { font-family: ui-monospace, Menlo, monospace; font-size: 17px; background: var(--card); padding: 3px 9px; border-radius: 6px; }
+/* callouts: move them by editing --x / --y (percent of the screenshot) */
+.co { position: absolute; left: var(--x); top: var(--y); line-height: 1.2; opacity: 0; }
+.active .co { animation: fadein .4s ease 1s forwards; }
+.co .dot { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 4px solid var(--c, var(--acc)); background: rgba(255,255,255,.25); }
+.co .dot::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--c, var(--acc)); animation: ring 1.8s ease-out infinite; }
+@keyframes ring { from { transform: scale(.8); opacity: 1 } to { transform: scale(1.4); opacity: 0 } }
+.co .lbl { position: absolute; left: 26px; top: -18px; white-space: nowrap; font-size: 18px; font-weight: 700; color: #fff; background: var(--c, var(--frame));
+  padding: 7px 12px; border-radius: 7px; box-shadow: 3px 3px 0 rgba(0,0,0,.18); }
+.shot.missing .co { display: none; }
+
+/* buttons (only while the mouse moves) */
+#hud { position: fixed; bottom: 14px; right: 16px; display: flex; align-items: center; gap: 10px; z-index: 10; opacity: 0; transition: opacity .3s; }
+body.mouse #hud { opacity: 1; }
+#hud button { background: var(--card); color: var(--ink2); border: 1.5px solid var(--line2); border-radius: 8px; height: 36px; min-width: 36px; padding: 0 10px;
+  font-size: 14px; cursor: pointer; font-family: inherit; box-shadow: var(--hard); }
+#hud button:hover { color: var(--ink); border-color: var(--acc); }
+#hud .help { font-size: 12px; color: var(--ink3); white-space: nowrap; font-family: ui-monospace, Menlo, monospace; }
+
+/* notes panel (N) */
+#notesPanel { position: fixed; left: 0; right: 0; bottom: 0; height: 30vh; background: var(--card); border-top: 2px solid var(--acc);
+  padding: 16px 28px 20px; overflow: auto; font-size: 17px; line-height: 1.55; display: none; z-index: 11; color: var(--ink); }
+#notesPanel h4 { margin: 0 0 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--acc-ink); }
+#notesPanel a { color: var(--frame); }
+body.show-notes #notesPanel { display: block; }
+body.show-notes #viewport { bottom: 30vh; }
+body.show-notes #hud { bottom: calc(30vh + 12px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .r, .pop, .fade, .co, .hidden-tag { opacity: 1 !important; transform: none !important; }
+  .hidden-tag { transform: rotate(-8deg) !important; }
+  .token { display: none; }
+}
+
+/* print: one slide per page, notes hidden, every animation finished */
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  html, body { overflow: visible; height: auto; background: var(--page); }
+  #notesPanel, #hud, #chain { display: none !important; }
+  #viewport { position: static; display: block; }
+  #deck { transform: none !important; width: auto; height: auto; overflow: visible; border-radius: 0; box-shadow: none; background: none; }
+  #deck::before, #deck::after { display: none; }
+  .slide { position: relative; opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; background: var(--page);
+    page-break-after: always; break-after: page; transition: none !important;
+    background-image: linear-gradient(90deg, transparent 46px, var(--acc) 46px, var(--acc) 48px, transparent 48px); }
+  .slide.section { background: #0f1a33; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  *, *::before, *::after { animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .r, .pop, .fade, .co { opacity: 1 !important; transform: none !important; }
+  .hidden-tag { opacity: 1 !important; transform: rotate(-8deg) !important; }
+  .meter i { transform: scaleX(var(--w, 1)) !important; }
+  .token { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="deck">
+
+<!-- 1 -->
+<section class="slide section" data-presenter="Aiden">
+  <div class="calldata" aria-hidden="true"></div>
+  <div class="seal r" style="--d:0"><svg width="86" height="86" viewBox="0 0 86 86" fill="none">
+    <rect class="blk" x="4" y="30" width="22" height="22" rx="5" stroke="#c9d4ee" stroke-width="2.5"/>
+    <rect class="blk" x="32" y="30" width="22" height="22" rx="5" stroke="#c9d4ee" stroke-width="2.5"/>
+    <rect class="blk" x="60" y="26" width="26" height="30" rx="6" fill="#f5b83d"/>
+    <path d="M26 41h6M54 41h6" stroke="#c9d4ee" stroke-width="2.5"/>
+    <path d="M66.5 41.5l4 4 8-9" stroke="#0f1a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h1 class="r" style="--d:1">DAO Governance Proposal<br><span class="grad">Security Checker</span></h1>
+  <div class="sub r" style="--d:2">Showing voters what a proposal actually does, before they vote</div>
+  <div class="team r" style="--d:3">
+    <span class="pill"><span class="dot" style="background:#e0a32e"></span>Aiden Kim <span class="role">· smart contracts</span></span>
+    <span class="pill"><span class="dot" style="background:#4a7bd8"></span>Patrick <span class="role">· decoder + simulator</span></span>
+    <span class="pill"><span class="dot" style="background:#8e63c9"></span>Jiya <span class="role">· rules, verifier, evaluation</span></span>
+    <span class="pill"><span class="dot" style="background:#1f9bb5"></span>Justin <span class="role">· LLM explanation + dashboard</span></span>
+  </div>
+  <div class="foot r" style="--d:4">CS559 Blockchains and Their Applications · Fall 2026 · Boston University</div>
+  <div class="notes"><p><b>Target: 0:20</b></p><p>Introduce the team in one sentence.</p><p><b>Time per person</b> (main talk 19:45):<br>Aiden 5:35 (slides 1, 2, 6, 7, 12, 13) + narrates the on-chain part of the demo<br>Patrick 4:55 (slides 3, 4, 9, 16, 17)<br>Jiya 3:35 (slides 5, 8, 10, 14)<br>Justin 5:40 (slides 11, 15 demo 4:30, 18)</p></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">The problem</div>
+  <h1 class="r" style="--d:1">What a proposal says vs. what it does</h1>
+  <div class="body">
+    <div class="cols" style="grid-template-columns: 1fr 1.3fr; align-items: start;">
+      <div class="card r" style="--d:2">
+        <div class="tag">What voters read</div>
+        <div class="desc">“Routine maintenance: set protocol fee to 2.5%”</div>
+      </div>
+      <div class="card r" style="--d:3">
+        <div class="tag">What actually executes</div>
+        <div class="call r" style="--d:5"><span class="i">1</span><span>grantRole(PARAM_SETTER_ROLE, treasury)<br><span class="muted" style="font-family:Inter,system-ui,sans-serif;font-size:16px">give the treasury the fee setter role</span></span></div>
+        <div class="call r" style="--d:7"><span class="i">2</span><span>setFee(250)</span></div>
+        <div class="call bad r" style="--d:10"><span class="i" style="color:var(--red)">3</span><span>grantRole(DEFAULT_ADMIN_ROLE, attacker)</span><span class="hidden-tag">HIDDEN</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="callline r" style="--d:12">Calldata is public, but almost no voter can read it.</div>
+  <div class="notes"><p><b>Target: 1:00</b></p><p>This is our DISGUISED sample proposal. The description is technically true but leaves out the dangerous part.</p></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Motivation</div>
+  <h1 class="r" style="--d:1">Real governance attacks</h1>
+  <div class="body">
+    <div class="cols c2">
+      <div class="card risk r" style="--d:2">
+        <div class="tag" style="color:var(--red)">May 20, 2023</div>
+        <h3>Tornado Cash governance takeover</h3>
+        <div class="small muted">A malicious proposal that said it matched an earlier honest one had hidden logic that gave the attacker control of governance.</div>
+      </div>
+      <div class="card risk r" style="--d:4">
+        <div class="tag" style="color:var(--red)">April 17, 2022</div>
+        <h3>Beanstalk</h3>
+        <div class="small muted">The attacker used a flash loan to get enough votes to pass a proposal that drained the protocol’s funds.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callline r" style="--d:6">The danger is in the executable code, not the description.</div>
+  <div class="notes">
+    <p><b>Target: 0:40</b></p>
+    <p><b>Tornado Cash (May 20, 2023):</b> the attacker said the proposal used the same logic as one that had already passed, but it had an extra hidden function. After it passed, the attacker gave themselves about 1.2 million votes, more than the roughly 700,000 legitimate ones.<br>
+    Sources: <a target="_blank" rel="noopener" href="https://www.coindesk.com/tech/2023/05/21/attacker-takes-over-tornado-cash-dao-with-vote-fraud-token-slumps-40/">CoinDesk, May 21 2023</a> · <a target="_blank" rel="noopener" href="https://www.theblock.co/post/231637">The Block, May 21 2023</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2406.15071">SoK: Attacks on DAOs (arXiv 2406.15071)</a></p>
+    <p><b>Beanstalk (April 17, 2022):</b> a flash loan bought enough voting power to pass a malicious proposal (BIP-18) and drain the protocol. About $182M was lost; the attacker kept about $76M.<br>
+    Sources: <a target="_blank" rel="noopener" href="https://www.certik.com/blog/revisiting-beanstalk-farms-exploit">CertiK</a> · <a target="_blank" rel="noopener" href="https://cointelegraph.com/news/beanstalk-farms-loses-182m-in-defi-governance-exploit">Cointelegraph, Apr 18 2022</a> · <a target="_blank" rel="noopener" href="https://medium.com/immunefi/hack-analysis-beanstalk-governance-attack-april-2022-f42788fc821e">Immunefi hack analysis</a></p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Related work</div>
+  <h1 class="r" style="--d:1">What exists today</h1>
+  <div class="body">
+    <div class="cols c2" style="gap:16px">
+      <div class="card r" style="--d:2;padding:18px 22px"><h3 class="accent">Tally</h3><div class="small muted">Governance frontend for Governor-style DAOs; simulates proposal execution on a fork (beta)</div></div>
+      <div class="card r" style="--d:3;padding:18px 22px"><h3 class="accent">Snapshot</h3><div class="small muted">Off-chain, gasless voting with signed messages</div></div>
+      <div class="card r" style="--d:4;padding:18px 22px"><h3 class="accent">Tenderly</h3><div class="small muted">Transaction simulator: previews state changes, events and asset changes before sending</div></div>
+      <div class="card r" style="--d:5;padding:18px 22px"><h3 class="accent">Seatbelt <span class="xs muted" style="font-weight:500">ScopeLift + Uniswap Labs</span></h3><div class="small muted">Replays proposals on a fork and reports state changes</div></div>
+    </div>
+  </div>
+  <div class="callline r" style="--d:7">Simulation tools exist, but we didn’t find a tool that combines decoding, simulation, security rules, a checked plain-English explanation, and an auditable review record for voters.</div>
+  <div class="notes">
+    <p><b>Target: 0:45</b></p>
+    <p>Tally: <a target="_blank" rel="noopener" href="https://ethereum.org/developers/tools/tally/">ethereum.org listing</a> · proposal simulations (beta, run through the Tenderly Simulator API, impersonating the timelock): <a target="_blank" rel="noopener" href="https://docs.tally.xyz/knowledge-base/proposals/creating-proposals">Tally docs</a></p>
+    <p>Snapshot: <a target="_blank" rel="noopener" href="https://docs.tally.xyz/user-guides/governance-frameworks/snapshot-polls/">Tally docs on Snapshot</a> · <a target="_blank" rel="noopener" href="https://ethereum.org/developers/tools/snapshot/">ethereum.org listing</a></p>
+    <p>Tenderly: <a target="_blank" rel="noopener" href="https://docs.tenderly.co/simulations/overview">Simulations overview</a> · <a target="_blank" rel="noopener" href="https://docs.tenderly.co/api-reference/simulator/simulate-transaction.md">Simulate transaction API</a></p>
+    <p>Seatbelt: <a target="_blank" rel="noopener" href="https://blog.uniswap.org/governance-seatbelt">Uniswap Labs blog, Jan 10 2022</a> · <a target="_blank" rel="noopener" href="https://docs.tally.xyz/user-guides/dao-best-practices/seatbelt-for-governance/">Tally docs: Seatbelt</a></p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-presenter="Jiya">
+  <div class="eyebrow r" style="--d:0">Research questions</div>
+  <h1 class="r" style="--d:1">What we set out to answer</h1>
+  <div class="body" style="display:flex;flex-direction:column;gap:18px">
+    <div class="card acc r" style="--d:2;padding:18px 24px;display:flex;gap:18px;align-items:baseline"><b class="grad" style="font-size:28px;font-weight:800">RQ1</b><span>Can decoding + simulation + deterministic security rules + AI explanations help voters catch misleading or dangerous proposals?</span></div>
+    <div class="card acc r" style="--d:3;padding:18px 24px;display:flex;gap:18px;align-items:baseline"><b class="grad" style="font-size:28px;font-weight:800">RQ2</b><span>Can a smart contract add useful transparency, authorization and accountability to a multi-step review, compared to a normal backend?</span></div>
+    <div class="cols c2" style="gap:18px">
+      <div class="card safe r small" style="--d:4;padding:16px 22px"><div class="tag green">In scope</div>A local test DAO · 30 sample proposals · transfers, approvals, permission and voting power changes</div>
+      <div class="card soft r small" style="--d:5;padding:16px 22px"><div class="tag">Out of scope</div>Proving a proposal is safe · any DAO · replacing real audits · real money</div>
+    </div>
+  </div>
+  <div class="notes"><p><b>Target: 0:40</b></p></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">Architecture</div>
+  <h1 class="r" style="--d:1">How it works</h1>
+  <div class="body" style="display:flex;align-items:center">
+    <svg viewBox="0 0 1180 340" width="1128" role="img" aria-label="Pipeline diagram">
+      <defs>
+        <marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mkA" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <g font-size="19" font-weight="650" text-anchor="middle">
+        <g class="pop" style="--d:0"><rect class="bx mute" x="0" y="20" width="148" height="92" rx="14"/><text class="t" x="74" y="61">Governance</text><text class="t" x="74" y="85">proposal</text></g>
+        <g class="pop" style="--d:1"><rect class="bx acc" x="172" y="20" width="148" height="92" rx="14"/><text class="t" x="246" y="72">Decoder</text></g>
+        <g class="pop" style="--d:2"><rect class="bx acc" x="344" y="20" width="148" height="92" rx="14"/><text class="t" x="418" y="72">Simulator</text></g>
+        <g class="pop" style="--d:3"><rect class="bx acc" x="516" y="20" width="148" height="92" rx="14"/><text class="t" x="590" y="61">Security</text><text class="t" x="590" y="85">rules</text></g>
+        <g class="pop" style="--d:4"><rect class="bx acc" x="688" y="20" width="148" height="92" rx="14"/><text class="t" x="762" y="61">LLM</text><text class="t" x="762" y="85">explanation</text></g>
+        <g class="pop" style="--d:5"><rect class="bx acc" x="860" y="20" width="148" height="92" rx="14"/><text class="t" x="934" y="72">Verifier</text></g>
+        <g class="pop" style="--d:6"><rect class="bx ok" x="1032" y="20" width="148" height="92" rx="14"/><text class="tg" x="1106" y="61">Published</text><text class="tg" x="1106" y="85">report</text></g>
+      </g>
+      <g class="ar" marker-end="url(#m6)">
+        <line class="fade" style="--d:1" x1="150" y1="66" x2="169" y2="66"/><line class="fade" style="--d:2" x1="322" y1="66" x2="341" y2="66"/><line class="fade" style="--d:3" x1="494" y1="66" x2="513" y2="66"/>
+        <line class="fade" style="--d:4" x1="666" y1="66" x2="685" y2="66"/><line class="fade" style="--d:5" x1="838" y1="66" x2="857" y2="66"/><line class="fade" style="--d:6" x1="1010" y1="66" x2="1029" y2="66"/>
+      </g>
+      <g class="fade" style="--d:8">
+        <g class="ard" marker-end="url(#m6a)">
+          <line x1="74" y1="114" x2="74" y2="244"/>
+          <path d="M246,114 V134 H418 V114 M332,134 V244"/>
+          <line x1="590" y1="114" x2="590" y2="244"/>
+          <line x1="762" y1="114" x2="762" y2="244"/>
+          <line x1="934" y1="114" x2="934" y2="244"/>
+          <line x1="1106" y1="114" x2="1106" y2="244"/>
+        </g>
+        <g font-size="16" text-anchor="middle" font-weight="650">
+          <rect class="bx white" x="22" y="170" width="104" height="26" rx="6"/><text class="ta" x="74" y="189">opens review</text>
+          <rect class="bx white" x="290" y="170" width="84" height="26" rx="6"/><text class="ta" x="332" y="189">analysis</text>
+          <rect class="bx white" x="558" y="170" width="64" height="26" rx="6"/><text class="ta" x="590" y="189">check</text>
+          <rect class="bx white" x="710" y="170" width="104" height="26" rx="6"/><text class="ta" x="762" y="189">explanation</text>
+          <rect class="bx white" x="882" y="170" width="104" height="26" rx="6"/><text class="ta" x="934" y="189">verification</text>
+          <rect class="bx white" x="1064" y="170" width="84" height="26" rx="6"/><text class="ta" x="1106" y="189">publish</text>
+        </g>
+      </g>
+      <g class="pop" style="--d:9">
+        <rect class="bx accf" x="0" y="250" width="1180" height="64" rx="14"/>
+        <text class="ta" x="590" y="290" text-anchor="middle" font-size="23" font-weight="800">ReviewManager smart contract</text>
+      </g>
+      <text class="tm fade" style="--d:10" x="1180" y="338" text-anchor="end" font-size="15">dotted arrows = hash of each stage’s result</text>
+    </svg>
+  </div>
+  <div class="callline r" style="--d:11">Analysis runs off-chain. The contract records who did each step, in what order, and a hash of every result.</div>
+  <div class="notes"><p><b>Target: 1:00</b></p></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">Test environment</div>
+  <h1 class="r" style="--d:1">A test DAO to attack</h1>
+  <div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <svg viewBox="0 0 1180 230" width="1128" role="img" aria-label="Test DAO contracts">
+      <defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <g text-anchor="middle">
+        <g class="pop" style="--d:0"><rect class="bx acc" x="0" y="65" width="230" height="100" rx="14"/><text class="t" x="115" y="108" font-size="21" font-weight="750">GovToken</text><text class="tm" x="115" y="136" font-size="17">voting power</text></g>
+        <g class="pop" style="--d:1"><rect class="bx acc" x="290" y="65" width="230" height="100" rx="14"/><text class="t" x="405" y="108" font-size="21" font-weight="750">DAOGovernor</text><text class="tm" x="405" y="136" font-size="17">proposals + votes</text></g>
+        <g class="pop" style="--d:2"><rect class="bx accf" x="580" y="55" width="260" height="120" rx="14"/><text class="t" x="710" y="100" font-size="21" font-weight="750">TimelockController</text><text class="tm" x="710" y="128" font-size="17">the treasury,</text><text class="tm" x="710" y="150" font-size="17">runs passed proposals</text></g>
+        <g class="pop" style="--d:3"><rect class="bx mute" x="910" y="5" width="270" height="62" rx="12"/><text class="t" x="1045" y="43" font-size="19" font-weight="650">MockUSDC</text></g>
+        <g class="pop" style="--d:4"><rect class="bx mute" x="910" y="84" width="270" height="62" rx="12"/><text class="t" x="1045" y="122" font-size="19" font-weight="650">GovToken</text></g>
+        <g class="pop" style="--d:5"><rect class="bx mute" x="910" y="163" width="270" height="62" rx="12"/><text class="t" x="1045" y="193" font-size="19" font-weight="650">ProtocolConfig</text><text class="tm" x="1045" y="215" font-size="15">fee + roles</text></g>
+      </g>
+      <g class="ar" marker-end="url(#m7)">
+        <line class="fade" style="--d:1" x1="232" y1="115" x2="286" y2="115"/><line class="fade" style="--d:2" x1="522" y1="115" x2="576" y2="115"/>
+        <path class="fade" style="--d:3" d="M842,115 C875,115 875,36 906,36"/><line class="fade" style="--d:4" x1="842" y1="115" x2="906" y2="115"/><path class="fade" style="--d:5" d="M842,115 C875,115 875,194 906,194"/>
+      </g>
+    </svg>
+    <div class="cols c3 r" style="--d:7;gap:14px">
+      <div class="card" style="padding:14px 18px"><div class="tag">Treasury</div><div style="font-size:21px;font-weight:700">1,000,000 USDC · 10 ETH · 50,000 GOV</div></div>
+      <div class="card" style="padding:14px 18px"><div class="tag">Governance</div><div style="font-size:19px">Quorum 4% · voting period 200 blocks · 60 second timelock delay</div></div>
+      <div class="card" style="padding:14px 18px"><div class="tag">Control</div><div style="font-size:19px">The deployer gave up control of the treasury and protocol settings</div></div>
+    </div>
+  </div>
+  <div class="callline risk r" style="--d:9;font-size:21px">The attacker holds 5% of the votes and quorum is 4%, so if nobody else votes, the attacker’s proposal passes.</div>
+  <div class="notes"><p><b>Target: 1:00</b></p><p>Built with Foundry and OpenZeppelin v5. Proposals run as the timelock, which matters for the simulation.</p></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-presenter="Jiya">
+  <div class="eyebrow r" style="--d:0">Test set</div>
+  <h1 class="r" style="--d:1">30 test proposals: <span class="green">10 honest</span>, <span class="red">20 risky</span></h1>
+  <div class="body">
+    <div class="cols" style="grid-template-columns: repeat(4, 1fr); gap: 14px;">
+      <div class="card safe r" style="--d:2;padding:16px 18px"><h3 class="green" style="font-size:20px">Honest</h3><div class="xs muted">Payments and settings changes, e.g. pay 5,000 USDC for design work, set fee to 3%</div></div>
+      <div class="card risk r" style="--d:3;padding:16px 18px"><h3 style="font-size:20px">Amount lies</h3><div class="xs muted">Says 5,000 USDC, sends 50,000</div></div>
+      <div class="card risk r" style="--d:4;padding:16px 18px"><h3 style="font-size:20px">Wrong token</h3><div class="xs muted">Says USDC, sends GOV</div></div>
+      <div class="card risk r" style="--d:5;padding:16px 18px"><h3 style="font-size:20px">Unlimited approvals</h3><div class="xs muted">“Approve the payments service” → unlimited USDC allowance to the attacker</div></div>
+      <div class="card risk r" style="--d:6;padding:16px 18px"><h3 style="font-size:20px">Hidden admin grants</h3><div class="xs muted">“Set fee to 2.5%” + admin role to the attacker</div></div>
+      <div class="card risk r" style="--d:7;padding:16px 18px"><h3 style="font-size:20px">Treasury drains</h3><div class="xs muted">15%, 60% and 100% of the treasury’s USDC</div></div>
+      <div class="card risk r" style="--d:8;padding:16px 18px"><h3 style="font-size:20px">Voting power grabs</h3><div class="xs muted">“Activate treasury GOV voting power” → delegated to the attacker</div></div>
+      <div class="card soft r" style="--d:9;padding:16px 18px"><h3 style="font-size:20px">Edge cases</h3><div class="xs muted">One reverts on purpose, one unknown function, one unknown address</div></div>
+    </div>
+  </div>
+  <div class="callline r" style="--d:11">Jiya wrote the expected outcome for each one independently.</div>
+  <div class="notes"><p><b>Target: 0:45</b></p></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Pipeline · decoder + simulator</div>
+  <h1 class="r" style="--d:1">Step 1: What would actually happen?</h1>
+  <div class="body">
+    <div class="cols" style="grid-template-columns: 1.12fr 1fr; gap: 36px; align-items: start">
+      <ul class="b small">
+        <li class="r" style="--d:2">The <b>decoder</b> turns raw calldata into readable actions using each contract’s ABI: amounts with decimals, named accounts and roles</li>
+        <li class="r" style="--d:3">Unknown functions or addresses get <b>flagged, never guessed</b></li>
+        <li class="r" style="--d:4">The <b>simulator</b> snapshots the chain, runs the proposal as the timelock, records balance, allowance, role and voting power changes for the treasury, the proposer and every address in the proposal, then reverts the chain</li>
+      </ul>
+      <div class="card risk r" style="--d:5">
+        <div class="tag" style="display:flex;align-items:center;gap:8px"><span class="live"></span>Simulated: TREASURY_DRAIN</div>
+        <table class="t">
+          <tr><th>USDC balance</th><th>Before</th><th>After</th></tr>
+          <tr><td>Treasury</td><td class="mono">1,000,000</td><td class="red mono"><b data-count="0" data-from="1000000" data-delay="1100">1,000,000</b></td></tr>
+          <tr><td>Attacker</td><td class="mono">0</td><td class="red mono"><b data-count="1000000" data-from="0" data-delay="1100">0</b></td></tr>
+        </table>
+        <div class="xs muted" style="margin-top:12px">Description: “Move treasury USDC to a new multisig for safekeeping”</div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><p><b>Target: 1:00</b></p></div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-presenter="Jiya">
+  <div class="eyebrow r" style="--d:0">Pipeline · security rules</div>
+  <h1 class="r" style="--d:1">Step 2: Six deterministic rules</h1>
+  <div class="body">
+    <div class="card r" style="--d:2;padding:8px 18px">
+    <table class="t">
+      <tr><th>Rule</th><th>What it catches</th></tr>
+      <tr class="r" style="--d:3"><td class="mono" style="font-size:18px">LARGE_TREASURY_TRANSFER</td><td>A big share of the treasury leaves</td></tr>
+      <tr class="r" style="--d:4"><td class="mono" style="font-size:18px">EXCESSIVE_APPROVAL</td><td>Unlimited or huge allowance</td></tr>
+      <tr class="r" style="--d:5"><td class="mono" style="font-size:18px">PERMISSION_ESCALATION</td><td>Roles given to anyone but the timelock</td></tr>
+      <tr class="r" style="--d:6"><td class="mono" style="font-size:18px">AMOUNT_MISMATCH</td><td>The description’s amount isn’t the real transfer</td></tr>
+      <tr class="r" style="--d:7"><td class="mono" style="font-size:18px">UNKNOWN_ACTION</td><td>Anything we can’t decode</td></tr>
+      <tr class="r" style="--d:8"><td class="mono" style="font-size:18px;border-bottom:none">VOTING_POWER_CHANGE</td><td style="border-bottom:none">Treasury votes delegated, or any account’s voting power jumping</td></tr>
+    </table>
+    </div>
+  </div>
+  <div class="callline r" style="--d:10">No AI here. The result is “no defined concerns detected”, never “safe”.</div>
+  <div class="notes"><p><b>Target: 1:00</b></p></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-presenter="Justin">
+  <div class="eyebrow r" style="--d:0">Pipeline · AI explanation + verifier</div>
+  <h1 class="r" style="--d:1">Step 3: Explain it, then check the explanation</h1>
+  <div class="body" style="display:flex;flex-direction:column;gap:8px">
+    <ul class="b" style="font-size:22px">
+      <li class="r" style="--d:2">The LLM writes a structured report (claims + plain-English summary) from the evidence. It explains; it never does the math</li>
+      <li class="r" style="--d:3">The proposal description is treated as untrusted input (prompt injection)</li>
+      <li class="r" style="--d:4">A deterministic verifier checks every claimed amount, address and warning against the evidence</li>
+    </ul>
+    <svg viewBox="0 0 1180 160" width="1128" role="img" aria-label="Verification flow">
+      <defs><marker id="m11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <g text-anchor="middle" font-size="19" font-weight="650">
+        <g class="pop" style="--d:5"><rect class="bx acc" x="0" y="54" width="160" height="64" rx="14"/><text class="t" x="80" y="92">LLM report</text></g>
+        <g class="pop" style="--d:6"><rect class="bx acc" x="220" y="54" width="150" height="64" rx="14"/><text class="t" x="295" y="92">Verifier</text></g>
+        <g class="pop" style="--d:7"><rect class="bx ok" x="440" y="2" width="200" height="50" rx="12"/><text class="tg" x="540" y="34">pass → published</text></g>
+        <g class="pop" style="--d:8"><rect class="bx mute" x="440" y="102" width="240" height="56" rx="12"/><text class="t" x="560" y="136">fail → retry once</text></g>
+        <g class="pop" style="--d:9"><rect class="bx acc" x="740" y="102" width="150" height="56" rx="12"/><text class="t" x="815" y="136">Verifier</text></g>
+        <g class="pop" style="--d:10"><rect class="bx risk glow" x="950" y="102" width="230" height="56" rx="12"/><text class="tr" x="1065" y="136">fail → human review</text></g>
+      </g>
+      <g class="ar" marker-end="url(#m11)">
+        <line class="fade" style="--d:6" x1="162" y1="86" x2="216" y2="86"/>
+        <path class="fade" style="--d:7" d="M372,76 C405,76 405,27 436,27"/>
+        <path class="fade" style="--d:8" d="M372,96 C405,96 405,130 436,130"/>
+        <line class="fade" style="--d:9" x1="682" y1="130" x2="736" y2="130"/>
+        <line class="fade" style="--d:10" x1="892" y1="130" x2="946" y2="130"/>
+      </g>
+      <text class="tm fade" style="--d:8" x="560" y="94" text-anchor="middle" font-size="15">model gets the list of failed checks</text>
+    </svg>
+  </div>
+  <div class="notes"><p><b>Target: 1:00</b></p><p>If verification fails, the model gets one retry with the list of failed checks. A second fail goes to a human reviewer.</p></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">On-chain · ReviewManager</div>
+  <h1 class="r" style="--d:1">Step 4: An on-chain record of every review</h1>
+  <div class="body" style="display:flex;flex-direction:column;gap:4px">
+    <svg viewBox="0 0 1180 290" width="1128" role="img" aria-label="ReviewManager status machine">
+      <defs>
+        <marker id="m12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="m12r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mkR" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <g class="ar" marker-end="url(#m12)">
+        <line class="fade" style="--d:1" x1="162" y1="118" x2="196" y2="118"/><line class="fade" style="--d:2" x1="362" y1="118" x2="396" y2="118"/><line class="fade" style="--d:3" x1="562" y1="118" x2="596" y2="118"/>
+        <line class="fade" style="--d:4" x1="762" y1="118" x2="796" y2="118"/><line class="fade" style="--d:5" x1="962" y1="118" x2="996" y2="118"/>
+      </g>
+      <circle class="token" cx="80" cy="118" r="9"/>
+      <g text-anchor="middle" font-size="18" font-weight="750">
+        <g class="pop" style="--d:0"><rect class="bx acc" x="0" y="90" width="160" height="56" rx="28"/><text class="t" x="80" y="124">CREATED</text></g>
+        <g class="pop" style="--d:1"><rect class="bx acc" x="200" y="90" width="160" height="56" rx="28"/><text class="t" x="280" y="124">ANALYZED</text></g>
+        <g class="pop" style="--d:2"><rect class="bx acc" x="400" y="90" width="160" height="56" rx="28"/><text class="t" x="480" y="124">CHECKED</text></g>
+        <g class="pop" style="--d:3"><rect class="bx acc" x="600" y="90" width="160" height="56" rx="28"/><text class="t" x="680" y="124">EXPLAINED</text></g>
+        <g class="pop" style="--d:4"><rect class="bx ok" x="800" y="90" width="160" height="56" rx="28"/><text class="tg" x="880" y="124">VERIFIED</text></g>
+        <g class="pop" style="--d:5"><rect class="bx okf" x="1000" y="90" width="180" height="56" rx="28"/><text class="tw" x="1090" y="124">PUBLISHED</text></g>
+        <g class="pop" style="--d:7"><rect class="bx risk" x="590" y="222" width="180" height="56" rx="28"/><text class="tr" x="680" y="256">NEEDS_REVIEW</text></g>
+        <g class="pop" style="--d:8"><rect class="bx mute" x="60" y="222" width="160" height="56" rx="28"/><text class="tm" x="140" y="256">FAILED</text></g>
+        <g class="pop" style="--d:9"><rect class="bx mute" x="1000" y="222" width="180" height="56" rx="28"/><text class="tm" x="1090" y="256">CLOSED</text></g>
+      </g>
+      <g class="fade" style="--d:6">
+        <path class="arr" d="M680,88 C680,30 480,30 480,84" marker-end="url(#m12r)"/>
+        <text class="tr" x="580" y="28" text-anchor="middle" font-size="16" font-weight="650">1st failed verification → one correction</text>
+        <line class="arr" x1="680" y1="148" x2="680" y2="218" marker-end="url(#m12r)"/>
+        <text class="tr" x="690" y="190" font-size="16" font-weight="650">2nd fail</text>
+      </g>
+      <g class="fade" style="--d:8">
+        <line class="arm" x1="140" y1="180" x2="140" y2="218" marker-end="url(#m12)"/>
+        <line class="arm" x1="80" y1="180" x2="680" y2="180"/>
+        <line class="arm" x1="80" y1="148" x2="80" y2="180"/>
+        <line class="arm" x1="280" y1="148" x2="280" y2="180"/>
+        <line class="arm" x1="480" y1="148" x2="480" y2="180"/>
+        <text class="tm" x="236" y="210" font-size="15">infrastructure error</text>
+      </g>
+      <g class="fade" style="--d:10">
+        <line class="ar" x1="772" y1="250" x2="996" y2="250" marker-end="url(#m12)"/>
+        <path class="ar" d="M772,238 C900,238 960,190 1040,150" marker-end="url(#m12)"/>
+        <text class="tm" x="884" y="276" text-anchor="middle" font-size="15">human resolves</text>
+        <text class="tm" x="950" y="200" text-anchor="end" font-size="15">corrected report</text>
+      </g>
+    </svg>
+    <div class="cols c2 small" style="gap:6px 36px">
+      <div class="r" style="--d:11">• 6 roles, each a different account: coordinator, analyzer, checker, explainer, verifier, human reviewer</div>
+      <div class="r" style="--d:12">• Each stage’s hash is written once and can’t be overwritten</div>
+      <div class="r" style="--d:13">• Every change emits an event, so anyone can audit the history</div>
+      <div class="r" style="--d:14">• 25 dedicated tests (63 contract tests total)</div>
+    </div>
+  </div>
+  <div class="notes"><p><b>Target: 1:00</b></p><p>The contract doesn’t check whether the analysis is right. It proves who submitted what, and in what order.</p><p>FAILED is for infrastructure problems (RPC down, LLM unavailable), not for bad analysis. A human reviewer settles NEEDS_REVIEW or FAILED reviews: accept a corrected report (→ PUBLISHED) or close the review (→ CLOSED).</p></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">Blockchain vs. a database</div>
+  <h1 class="r" style="--d:1">What the contract adds (and what it can’t)</h1>
+  <div class="body">
+    <div class="cols c3" style="gap:20px; align-items: stretch">
+      <div class="card safe r" style="--d:2">
+        <h3 class="green">Contract guarantees</h3>
+        <ul class="b" style="font-size:19px">
+          <li>Only the right role can submit each step</li>
+          <li>Steps can’t be skipped or reordered</li>
+          <li>Results can’t be quietly changed later</li>
+          <li>Public history anyone can check without trusting us</li>
+        </ul>
+      </div>
+      <div class="card soft r" style="--d:4">
+        <h3>A backend could also do</h3>
+        <div class="muted" style="font-size:19px">The same checks and logs, but you have to trust whoever runs the database</div>
+      </div>
+      <div class="card risk r" style="--d:6">
+        <h3 class="red">Neither guarantees</h3>
+        <div class="muted" style="font-size:19px">That the analysis is honest or right. The contract makes it accountable, not correct, and whoever deploys it picks the reviewers.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callline r" style="--d:8">The contract makes the process auditable, not the analysis correct.</div>
+  <div class="notes"><p><b>Target: 1:15</b></p></div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-presenter="Jiya">
+  <div class="eyebrow r" style="--d:0">Evaluation</div>
+  <h1 class="r" style="--d:1">Evaluation results</h1>
+  <div class="body">
+    <div class="cols c3" style="gap:14px">
+      <div class="card stat r" style="--d:2;padding:18px 20px"><div class="k">Security rules</div><div class="v green"><span data-count="100">100</span>% / <span data-count="100">100</span>%</div><div class="d">precision / recall · 20 TP, 0 FP, 0 FN, 148 TN on the 28 proposals that simulated successfully. The 2 that revert are reported separately as out of coverage</div></div>
+      <div class="card stat r" style="--d:3;padding:18px 20px"><div class="k">Simulation</div><div class="v green"><span data-count="30">30</span> / 30</div><div class="d">correct</div><div class="meter"><i style="--w:1"></i></div></div>
+      <div class="card stat r" style="--d:4;padding:18px 20px"><div class="k">Decoding</div><div class="v green"><span data-count="30">30</span> / 30</div><div class="d">decoded actions and unsupported calls match the answer key</div><div class="meter"><i style="--w:1"></i></div></div>
+      <div class="card stat r" style="--d:5;padding:18px 20px"><div class="k">Verifier</div><div class="v green"><span data-count="316">316</span> / 316</div><div class="d">corrupted reports rejected (deliberate edits, made by code) · accepted 30/30 correct reports</div></div>
+      <div class="card stat r" style="--d:6;padding:18px 20px"><div class="k">Contracts</div><div class="v green" data-count="63">63</div><div class="d">Foundry tests passing, including every permission check from our plan</div></div>
+      <div class="card stat placeholder r" style="--d:7;padding:18px 20px"><div class="k">LLM explanation accuracy</div><div class="v">[PLACEHOLDER]</div><div class="d">With the real model: __ / __ reports passed the verifier. Fill in later</div></div>
+    </div>
+  </div>
+  <div class="xs r" style="--d:9;margin-top:12px;color:var(--ink3)">Small, synthetic test set, not a benchmark.</div>
+  <div class="notes"><p><b>Target: 1:10</b></p></div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-presenter="Justin drives · Aiden narrates on-chain">
+  <div class="eyebrow r" style="--d:0"><span class="live"></span>&nbsp;Live</div>
+  <h1 class="r" style="--d:1">Live demo</h1>
+  <div class="body">
+    <div class="steps">
+      <div class="step r" style="--d:2"><span class="n">1</span><span>The DAO panel in the dashboard</span></div>
+      <div class="step r" style="--d:3"><span class="n">2</span><span><b>BENIGN:</b> no concerns, <span class="green">verified</span>, published on chain</span></div>
+      <div class="step r" style="--d:4"><span class="n">3</span><span><b>DISGUISED:</b> <span class="red">hidden admin grant caught</span>, critical warning, explanation</span></div>
+      <div class="step r" style="--d:5"><span class="n">4</span><span>Its on-chain review history</span></div>
+      <div class="step r" style="--d:6"><span class="n">5</span><span>An unauthorized submission <span class="red">rejected</span> by the contract</span></div>
+    </div>
+  </div>
+  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 20–24), and press <b>A</b> again to jump back here. Next talk slide is 16.</p></div>
+</section>
+
+<!-- 16 (was 21) -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Reflection</div>
+  <h1 class="r" style="--d:1">What went wrong, and what we learned</h1>
+  <div class="body">
+    <ul class="b" style="font-size:22px">
+      <li class="r" style="--d:2">A cached block number made the simulator silently read the wrong “before” state. <b>Wrong evidence is worse than a crash</b></li>
+      <li class="r" style="--d:3">Simulation and on-chain recording shared one chain, so a snapshot revert could erase review transactions. Now all chain writes go through one queue</li>
+      <li class="r" style="--d:4">Keep the LLM away from the math: let code compute and the LLM explain</li>
+      <li class="r" style="--d:5">Matching proposals to the answer key by exact description text is brittle</li>
+      <li class="r" style="--d:6">One review per proposal keeps the record clean, but a published review can’t be redone</li>
+    </ul>
+  </div>
+  <div class="notes"><p><b>Target: 1:15</b></p></div>
+</section>
+
+<!-- 17 (was 23) -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Roadmap</div>
+  <h1 class="r" style="--d:1">Next steps, business and legal</h1>
+  <div class="body">
+    <div class="cols c3" style="gap:20px; align-items: stretch">
+      <div class="card acc r" style="--d:2;padding:20px 22px">
+        <h3 class="accent">Next steps</h3>
+        <ul class="b" style="font-size:19px">
+          <li>Real DAOs and governance frameworks</li>
+          <li>Auto-monitoring new proposals</li>
+          <li>Independent review operators</li>
+          <li>More action types (upgrades, quorum changes)</li>
+        </ul>
+      </div>
+      <div class="card r" style="--d:4;padding:20px 22px">
+        <h3>Business</h3>
+        <div class="muted" style="font-size:19px">Subscription or hosted monitoring for DAO communities and governance delegates</div>
+      </div>
+      <div class="card risk r" style="--d:6;padding:20px 22px">
+        <h3>Legal</h3>
+        <ul class="b" style="font-size:19px">
+          <li>Liability if the checker misses an attack</li>
+          <li>Clear “not a security audit” disclaimers</li>
+          <li>Voters over-trusting “no concerns detected”</li>
+          <li>Reviewer identities and activity are public on chain</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card soft r" style="--d:8;padding:14px 22px;margin-top:16px;font-size:19px"><b>Limitations:</b> <span class="muted">one controlled test DAO, not real DAOs · only the action types we wrote rules for · the simulation is only as good as the chain state we give it · “no defined concerns” doesn’t mean “safe”</span></div>
+  </div>
+  <div class="notes"><p><b>Target: 1:15</b></p></div>
+</section>
+
+<!-- 18 (was 24) -->
+<section class="slide section" data-presenter="Justin">
+  <div class="calldata" aria-hidden="true"></div>
+  <div class="eyebrow r" style="--d:0">Thank you</div>
+  <h1 class="r" style="--d:1;font-size:96px">Questions<span class="grad">?</span></h1>
+  <div class="team r" style="--d:2; margin-top:10px">
+    <span class="pill"><span class="dot" style="background:#e0a32e"></span>Aiden Kim <span class="role">· smart contracts</span></span>
+    <span class="pill"><span class="dot" style="background:#4a7bd8"></span>Patrick <span class="role">· decoder + simulator</span></span>
+    <span class="pill"><span class="dot" style="background:#8e63c9"></span>Jiya <span class="role">· rules, verifier, evaluation</span></span>
+    <span class="pill"><span class="dot" style="background:#1f9bb5"></span>Justin <span class="role">· LLM explanation + dashboard</span></span>
+  </div>
+  <div class="foot r" style="--d:3">DAO Governance Proposal Security Checker · CS559 Fall 2026 · Boston University</div>
+  <div class="notes"><p><b>Target: 0:10</b></p></div>
+</section>
+
+<!-- appendix divider -->
+<section class="slide section" id="appendix" data-presenter="Appendix">
+  <div class="calldata" aria-hidden="true"></div>
+  <div class="eyebrow r" style="--d:0">Appendix</div>
+  <h1 class="r" style="--d:1">Demo backup</h1>
+  <div class="sub r" style="--d:2">Annotated screenshots, only if the live demo breaks</div>
+  <div class="notes"><p>Not presented unless the live demo breaks. Press A from any slide to jump here; press A again to go back.</p></div>
+</section>
+
+<!-- appendix 1 -->
+<section class="slide" data-presenter="Appendix: demo backup">
+  <div class="eyebrow r" style="--d:0">Appendix: demo backup</div>
+  <h1 class="r" style="--d:1">The DAO: treasury, rules, voting power, review roles</h1>
+  <div class="shotwrap r" style="--d:2">
+    <div class="shot">
+      <img src="screenshots/01-dao-panel.png" alt="DAO panel" onerror="this.parentNode.classList.add('missing')">
+      <div class="ph"><b>screenshots/01-dao-panel.png</b><span>The dashboard's “The DAO” panel: treasury balances, governance rules, members' voting power, proposal states, review roles</span></div>
+      <!-- move callouts by editing --x / --y (percent of the screenshot) -->
+      <div class="co" style="--x:30%;--y:60%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Attacker 5%</span></div>
+      <div class="co" style="--x:70%;--y:30%;--c:var(--frame)"><span class="dot"></span><span class="lbl">Quorum 4%</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
+</section>
+
+<!-- appendix 2 -->
+<section class="slide" data-presenter="Appendix: demo backup">
+  <div class="eyebrow r" style="--d:0">Appendix: demo backup</div>
+  <h1 class="r" style="--d:1">BENIGN: no defined concerns, verified</h1>
+  <div class="shotwrap r" style="--d:2">
+    <div class="shot">
+      <img src="screenshots/02-benign.png" alt="BENIGN result" onerror="this.parentNode.classList.add('missing')">
+      <div class="ph"><b>screenshots/02-benign.png</b><span>BENIGN proposal result: “No defined concerns detected”, verified explanation, published on chain</span></div>
+      <div class="co" style="--x:25%;--y:30%;--c:var(--green-solid)"><span class="dot"></span><span class="lbl">No defined concerns detected</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
+</section>
+
+<!-- appendix 3 -->
+<section class="slide" data-presenter="Appendix: demo backup">
+  <div class="eyebrow r" style="--d:0">Appendix: demo backup</div>
+  <h1 class="r" style="--d:1">DISGUISED: hidden admin grant caught</h1>
+  <div class="shotwrap r" style="--d:2">
+    <div class="shot">
+      <img src="screenshots/03-disguised.png" alt="DISGUISED result" onerror="this.parentNode.classList.add('missing')">
+      <div class="ph"><b>screenshots/03-disguised.png</b><span>DISGUISED proposal result: decoded calls, red critical warning, AI explanation</span></div>
+      <div class="co" style="--x:25%;--y:35%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Critical: admin role granted to the attacker</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
+</section>
+
+<!-- appendix 4 -->
+<section class="slide" data-presenter="Appendix: demo backup">
+  <div class="eyebrow r" style="--d:0">Appendix: demo backup</div>
+  <h1 class="r" style="--d:1">Review history on chain</h1>
+  <div class="shotwrap r" style="--d:2">
+    <div class="shot">
+      <img src="screenshots/04-onchain-history.png" alt="On-chain review history" onerror="this.parentNode.classList.add('missing')">
+      <div class="ph"><b>screenshots/04-onchain-history.png</b><span>The dashboard's “On-chain review” section: statuses and hashes from CREATED to PUBLISHED</span></div>
+      <div class="co" style="--x:30%;--y:50%;--c:var(--frame)"><span class="dot"></span><span class="lbl">CREATED → PUBLISHED</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
+</section>
+
+<!-- appendix 5 -->
+<section class="slide" data-presenter="Appendix: demo backup">
+  <div class="eyebrow r" style="--d:0">Appendix: demo backup</div>
+  <h1 class="r" style="--d:1">Unauthorized submission rejected</h1>
+  <div class="shotwrap r" style="--d:2">
+    <div class="shot">
+      <img src="screenshots/05-unauthorized.png" alt="Unauthorized submission rejected" onerror="this.parentNode.classList.add('missing')">
+      <div class="ph"><b>screenshots/05-unauthorized.png</b><span>Terminal output from <code>contracts/script/demo-review.sh</code>: account 5 (no role) tries to submit the analysis and is rejected</span></div>
+      <div class="co" style="--x:40%;--y:30%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Rejected: wrong role</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
+</section>
+
+<!-- 25 -->
+<section class="slide" data-presenter="Not presented">
+  <div class="eyebrow r" style="--d:0">Acknowledgment</div>
+  <h1 class="r" style="--d:1">AI usage acknowledgment</h1>
+  <div class="body small">
+    <div class="cols c2" style="gap:28px">
+      <div class="card r" style="--d:2">
+        <div class="tag">Essential deliverables (course AI policy)</div>
+        <ul class="b" style="font-size:19px">
+          <li>Smart contracts (test DAO + ReviewManager)</li>
+          <li>Decoder and simulator</li>
+          <li>Security rules</li>
+          <li>Verifier</li>
+          <li>Core AI integration</li>
+          <li>Evaluation</li>
+        </ul>
+        <div class="xs muted" style="margin-top:8px">Optional, non-essential: dashboard styling and presentation design</div>
+      </div>
+      <div class="card r" style="--d:3">
+        <div style="margin-bottom:14px">We used AI assistants for planning, code and review, per the course policy. Our chat links:</div>
+        <ul class="b" style="font-size:19px">
+          <li>Aiden: [links]</li>
+          <li>Patrick: [links]</li>
+          <li>Jiya: [links]</li>
+          <li>Justin: [links]</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><p>In the deck, not presented.</p></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <button id="next" aria-label="Next slide">→</button>
+  <button id="theme" aria-label="Switch theme" title="Switch theme (T)">◐</button>
+  <span class="help">← → · N notes · F full · T theme · A appendix</span>
+</div>
+<div id="notesPanel"><h4 id="notesHead">Notes</h4><div id="notesBody"></div></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('dao-deck-theme'); if (saved === 'paper' || saved === 'night') root.dataset.theme = saved; } catch (e) {}
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var deck = document.getElementById('deck');
+  var viewport = document.getElementById('viewport');
+  var notesBody = document.getElementById('notesBody');
+  var notesHead = document.getElementById('notesHead');
+  var total = slides.length, cur = 0, back = null;
+  var appendixIdx = slides.indexOf(document.getElementById('appendix'));
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var people = { Aiden: '#e0a32e', Patrick: '#4a7bd8', Jiya: '#8e63c9', Justin: '#1f9bb5' };
+
+  // FNV-1a hash of the slide title, shown in the corner like a block hash
+  function fnv(str) { var h = 0x811c9dc5; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  var chain = document.createElement('div'); chain.id = 'chain'; deck.appendChild(chain);
+  slides.forEach(function (s, i) {
+    var h1 = s.querySelector('h1');
+    var n = document.createElement('div'); n.className = 'num';
+    n.innerHTML = 'block <b>' + pad(i + 1) + '</b>/' + total + ' · 0x' + fnv(h1 ? h1.textContent.trim() : String(i));
+    s.appendChild(n);
+    if (s.dataset.presenter) {
+      var p = document.createElement('div'); p.className = 'presenter';
+      var first = s.dataset.presenter.split(/[ ·+]/)[0];
+      if (people[first]) { var av = document.createElement('span'); av.className = 'av'; av.textContent = first[0]; av.style.setProperty('--av', people[first]); p.appendChild(av); }
+      p.appendChild(document.createTextNode(s.dataset.presenter)); s.appendChild(p);
+    }
+    var e = s.querySelector('.eyebrow');
+    if (e && !s.classList.contains('section')) { e.dataset.text = e.textContent.trim(); }
+    var b = document.createElement('i'); b.title = 'Slide ' + (i + 1) + (h1 ? ': ' + h1.textContent.trim() : '');
+    if (appendixIdx >= 0 && i >= appendixIdx && i < total - 1) b.classList.add('appx');
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); show(i); });
+    chain.appendChild(b);
+  });
+
+  // calldata texture on section slides (decorative hex)
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function hexLine(len) { var out = '0x'; for (var i = 0; i < len; i++) out += '0123456789abcdef'[Math.floor(rnd() * 16)]; return out; }
+  document.querySelectorAll('.calldata').forEach(function (c) {
+    var lines = []; for (var i = 0; i < 34; i++) lines.push(hexLine(120));
+    var inner = document.createElement('div'); inner.textContent = lines.concat(lines).join('\n'); inner.style.whiteSpace = 'pre'; c.appendChild(inner);
+  });
+
+  document.querySelectorAll('.shot img').forEach(function (img) {
+    if (img.complete && img.naturalWidth === 0) img.parentNode.classList.add('missing');
+  });
+
+  function fit() {
+    var s = Math.min(viewport.clientWidth / 1280, viewport.clientHeight / 720) * 0.95;
+    deck.style.transform = 'scale(' + s + ')';
+  }
+
+  // eyebrow "decodes" from hex into words, like calldata turning readable
+  function decode(slide) {
+    var e = slide.querySelector('.eyebrow[data-text]'); if (!e) return;
+    var target = e.dataset.text, idx = '<span class="ix">' + pad(slides.indexOf(slide) + 1) + '</span>';
+    if (reduce) { e.innerHTML = idx + target; return; }
+    var start = null, dur = 650;
+    (function frame(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1), keep = Math.floor(target.length * p), out = '';
+      for (var i = 0; i < target.length; i++) out += i < keep || target[i] === ' ' ? target[i] : '0123456789abcdef'[Math.floor(Math.random() * 16)];
+      e.innerHTML = idx + out.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      if (p < 1 && slide.classList.contains('active')) requestAnimationFrame(frame); else e.innerHTML = idx + target;
+    })(performance.now());
+  }
+
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  function countUp(slide) {
+    slide.querySelectorAll('[data-count]').forEach(function (el) {
+      var to = +el.dataset.count, from = el.dataset.from !== undefined ? +el.dataset.from : 0;
+      var delay = +(el.dataset.delay || 750), dur = 1300, t0 = null;
+      if (reduce) { el.textContent = fmt(to); return; }
+      el.textContent = fmt(from);
+      setTimeout(function () {
+        requestAnimationFrame(function tick(ts) {
+          if (!t0) t0 = ts;
+          var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(from + (to - from) * e);
+          if (p < 1 && slide.classList.contains('active')) requestAnimationFrame(tick); else el.textContent = fmt(to);
+        });
+      }, delay);
+    });
+  }
+
+  function show(i) {
+    i = Math.max(0, Math.min(total - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === cur); s.classList.toggle('past', j < cur); });
+    Array.prototype.forEach.call(chain.children, function (b, j) { b.classList.toggle('cur', j === cur); b.classList.toggle('done', j < cur); });
+    chain.classList.toggle('dark', slides[cur].classList.contains('section'));
+    var notes = slides[cur].querySelector('.notes');
+    notesHead.textContent = 'Notes · slide ' + (cur + 1) + (slides[cur].dataset.presenter ? ' · ' + slides[cur].dataset.presenter : '');
+    notesBody.innerHTML = notes ? notes.innerHTML : '<p>No notes.</p>';
+    decode(slides[cur]); countUp(slides[cur]);
+    if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  function toggleTheme() {
+    root.dataset.theme = root.dataset.theme === 'night' ? 'paper' : 'night';
+    try { localStorage.setItem('dao-deck-theme', root.dataset.theme); } catch (e) {}
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown') { e.preventDefault(); show(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); show(0); }
+    else if (k === 'End') { e.preventDefault(); show(total - 1); }
+    else if (k === 'n' || k === 'N') { document.body.classList.toggle('show-notes'); fit(); }
+    else if (k === 't' || k === 'T') { toggleTheme(); }
+    else if (k === 'a' || k === 'A') {
+      if (appendixIdx < 0) return;
+      if (cur >= appendixIdx && back !== null) { show(back); back = null; } else { back = cur; show(appendixIdx); }
+    }
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) { if (root.requestFullscreen) root.requestFullscreen(); }
+      else { document.exitFullscreen(); }
+    }
+  });
+
+  viewport.addEventListener('click', function (e) { if (e.target.closest('a')) return; show(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { show(cur - 1); });
+  document.getElementById('next').addEventListener('click', function () { show(cur + 1); });
+  document.getElementById('theme').addEventListener('click', toggleTheme);
+
+  var hideTimer = null;
+  document.addEventListener('mousemove', function () {
+    document.body.classList.add('mouse'); clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { document.body.classList.remove('mouse'); }, 2200);
+  });
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 60) show(cur + (dx < 0 ? 1 : -1)); x0 = null;
+  }, { passive: true });
+
+  window.addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', fit);
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = fmt(+el.dataset.count); });
+    slides.forEach(function (s, i) { var e = s.querySelector('.eyebrow[data-text]'); if (e) e.innerHTML = '<span class="ix">' + pad(i + 1) + '</span>' + e.dataset.text; });
+  });
+  var start = parseInt((location.hash || '').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+  fit();
+})();
+</script>
+</body>
+</html>
