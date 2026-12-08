@@ -14,6 +14,28 @@
     </header>
 
     <main class="shell workspace">
+      <details id="dao" class="dao" open>
+        <summary class="section-title">The DAO</summary>
+        <p id="dao-status" class="dao-status" role="status">Loading the DAO…</p>
+        <div id="dao-content" class="dao-grid" hidden>
+          <section aria-labelledby="dao-treasury-title">
+            <h3 id="dao-treasury-title" class="dao-heading">Treasury (the timelock)</h3>
+            <dl id="dao-treasury" class="dao-list"></dl>
+          </section>
+          <section aria-labelledby="dao-governance-title">
+            <h3 id="dao-governance-title" class="dao-heading">Governance rules</h3>
+            <dl id="dao-governance" class="dao-list"></dl>
+          </section>
+          <section aria-labelledby="dao-members-title">
+            <h3 id="dao-members-title" class="dao-heading">Members (voting power)</h3>
+            <dl id="dao-members" class="dao-list"></dl>
+          </section>
+          <section aria-labelledby="dao-reviewers-title">
+            <h3 id="dao-reviewers-title" class="dao-heading">Review roles (ReviewManager)</h3>
+            <dl id="dao-reviewers" class="dao-list"></dl>
+          </section>
+        </div>
+      </details>
       <form id="checker" class="controls">
         <div class="proposal-field">
           <label for="proposal">Proposal</label>
@@ -63,6 +85,11 @@
               <p id="explanation-message" role="status"></p>
             </section>
           </div>
+          <section id="onchain" class="onchain" aria-labelledby="onchain-title">
+            <h3 id="onchain-title" class="section-title">On-chain review</h3>
+            <p id="onchain-status" role="status"></p>
+            <ol id="onchain-history" class="onchain-history"></ol>
+          </section>
           <details id="result-details" class="result-details">
             <summary>Details</summary>
             <div class="technical-details">
