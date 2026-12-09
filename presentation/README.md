@@ -13,4 +13,4 @@
 
   After adding them, adjust each callout's `--x` / `--y` in the HTML so it points at the right spot.
 
-Still to fill in: the LLM explanation accuracy on the results slide, and everyone's chat links on the AI acknowledgment slide.
+Still to fill in: everyone's chat links on the AI acknowledgment slide.
