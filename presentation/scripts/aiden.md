@@ -2,7 +2,7 @@
 
 ## Overview
 
-Aiden presents slides 1, 2, 6, 7, 12 and 13 (about 5:35) and narrates the on-chain part of the live demo.
+Aiden presents slides 1, 2, 6, 7, 12 and 13 (about 5:35).
 
 | Slide | Topic | Target time |
 | --- | --- | --- |
@@ -12,7 +12,6 @@ Aiden presents slides 1, 2, 6, 7, 12 and 13 (about 5:35) and narrates the on-cha
 | 7 | The test DAO | 1:00 |
 | 12 | ReviewManager | 1:00 |
 | 13 | Blockchain vs. a database | 1:15 |
-| 15 | Live demo (on-chain narration) | ~1:15 of Justin's 4:30 |
 
 - Say it in your own words; don't read it word for word.
 - Wait for each slide to finish animating (1–2 seconds) before you start talking.
@@ -67,33 +66,3 @@ So the obvious question: why use a blockchain for this? Why not a normal databas
 *(Point to the red card.)* And we want to be honest about the limits. Neither one guarantees the analysis is correct. If an analyzer submits a wrong result, the hash faithfully records a wrong result. And right now, whoever deploys the contract picks the reviewers. The fix would be letting the DAO itself vote on who reviews.
 
 So the takeaway: the contract makes the process auditable, not the analysis correct. Now Jiya will show how well it actually worked.
-
-## Demo narration (slide 15)
-
-Justin drives the dashboard. Step in at these three moments; agree with Justin beforehand on when he pauses for you. Have a terminal already open in the `contracts` folder.
-
-### After BENIGN finishes (~15 s)
-
-When the "On-chain review: PUBLISHED" panel appears:
-
-While that ran, every step was also recorded on our ReviewManager contract. Each stage was sent from a different account: the analyzer, the rule checker, the explainer, the verifier. And the contract only lets each account do its own step. Since the report passed verification, the coordinator published it.
-
-### After DISGUISED, on the review history (~30–40 s)
-
-This is the public history of the DISGUISED review, read straight from the contract's events. You can see it go CREATED, ANALYZED, CHECKED, EXPLAINED, VERIFIED, PUBLISHED. Each step was sent by a specific account, and each one has a hash.
-
-That hash is a fingerprint of the exact file that stage produced: the simulation evidence, the rule warnings, the AI report. Each hash can only be written once. So if anyone edits the report later, even by one character, its fingerprint won't match what's on chain anymore.
-
-If the AI's first report failed verification on this run, add: Notice the first report failed verification. It's still in the history. The model got one retry, and both attempts are kept. Nothing gets quietly overwritten.
-
-### Unauthorized submission (~30 s)
-
-In the terminal, run `./script/demo-review.sh`:
-
-Now someone tries to cheat. Account 5 has no role, and it tries to submit an analysis result. The contract rejects it: wrong account, wrong role. The script then finishes the review properly, with each step from the right account.
-
-This is the point of using a blockchain here: the rules for who can submit what, and in what order, are enforced by the contract itself, not by whoever runs our server.
-
-### If someone asks in Q&A
-
-The contract doesn't prove the analysis is correct. It proves who submitted what, in what order, and that nobody changed it afterward.
