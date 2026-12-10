@@ -758,8 +758,8 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
       <img src="screenshots/01-dao-panel.png" alt="DAO panel" onerror="this.parentNode.classList.add('missing')">
       <div class="ph"><b>screenshots/01-dao-panel.png</b><span>The dashboard's “The DAO” panel: treasury balances, governance rules, members' voting power, proposal states, review roles</span></div>
       <!-- move callouts by editing --x / --y (percent of the screenshot) -->
-      <div class="co" style="--x:30%;--y:60%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Attacker 5%</span></div>
-      <div class="co" style="--x:70%;--y:30%;--c:var(--frame)"><span class="dot"></span><span class="lbl">Quorum 4%</span></div>
+      <div class="co" style="--x:67.5%;--y:35.1%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Attacker 5% &gt; 4% quorum</span></div>
+      <div class="co" style="--x:29%;--y:55.8%;--c:var(--frame)"><span class="dot"></span><span class="lbl">One account per review step</span></div>
     </div>
   </div>
   <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
@@ -773,7 +773,8 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
     <div class="shot">
       <img src="screenshots/02-benign.png" alt="BENIGN result" onerror="this.parentNode.classList.add('missing')">
       <div class="ph"><b>screenshots/02-benign.png</b><span>BENIGN proposal result: “No defined concerns detected”, verified explanation, published on chain</span></div>
-      <div class="co" style="--x:25%;--y:30%;--c:var(--green-solid)"><span class="dot"></span><span class="lbl">No defined concerns detected</span></div>
+      <div class="co" style="--x:31.5%;--y:29.9%;--c:var(--green-solid)"><span class="dot"></span><span class="lbl">No concerns: honest proposal</span></div>
+      <div class="co" style="--x:25.8%;--y:67.9%;--c:var(--frame)"><span class="dot"></span><span class="lbl">Verified and published on chain</span></div>
     </div>
   </div>
   <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
@@ -787,7 +788,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
     <div class="shot">
       <img src="screenshots/03-disguised.png" alt="DISGUISED result" onerror="this.parentNode.classList.add('missing')">
       <div class="ph"><b>screenshots/03-disguised.png</b><span>DISGUISED proposal result: decoded calls, red critical warning, AI explanation</span></div>
-      <div class="co" style="--x:25%;--y:35%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Critical: admin role granted to the attacker</span></div>
+      <div class="co" style="--x:49.5%;--y:31.5%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Hidden admin grant caught</span></div>
     </div>
   </div>
   <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
@@ -801,7 +802,8 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
     <div class="shot">
       <img src="screenshots/04-onchain-history.png" alt="On-chain review history" onerror="this.parentNode.classList.add('missing')">
       <div class="ph"><b>screenshots/04-onchain-history.png</b><span>The dashboard's “On-chain review” section: statuses and hashes from CREATED to PUBLISHED</span></div>
-      <div class="co" style="--x:30%;--y:50%;--c:var(--frame)"><span class="dot"></span><span class="lbl">CREATED → PUBLISHED</span></div>
+      <div class="co" style="--x:26.8%;--y:19.7%;--c:var(--frame)"><span class="dot"></span><span class="lbl">6 steps, 6 transactions</span></div>
+      <div class="co" style="--x:75.5%;--y:62%;--c:var(--acc)"><span class="dot"></span><span class="lbl">Same hash as step 5</span></div>
     </div>
   </div>
   <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
@@ -815,7 +817,8 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
     <div class="shot">
       <img src="screenshots/05-unauthorized.png" alt="Unauthorized submission rejected" onerror="this.parentNode.classList.add('missing')">
       <div class="ph"><b>screenshots/05-unauthorized.png</b><span>Terminal output from <code>contracts/script/demo-review.sh</code>: account 5 (no role) tries to submit the analysis and is rejected</span></div>
-      <div class="co" style="--x:40%;--y:30%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Rejected: wrong role</span></div>
+      <div class="co" style="--x:74%;--y:16.2%;--c:var(--red-solid)"><span class="dot"></span><span class="lbl">Rejected: wrong role</span></div>
+      <div class="co" style="--x:80.5%;--y:93.8%;--c:var(--frame)"><span class="dot"></span><span class="lbl">18 events = 3 reviews × 6 steps</span></div>
     </div>
   </div>
   <div class="notes"><p>Backup slide, only if the live demo breaks.</p></div>
