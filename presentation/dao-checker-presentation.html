@@ -285,7 +285,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
     <span class="pill"><span class="dot" style="background:#1f9bb5"></span>Justin <span class="role">· LLM explanation + dashboard</span></span>
   </div>
   <div class="foot r" style="--d:4">CS559 Blockchains and Their Applications · Fall 2026 · Boston University</div>
-  <div class="notes"><p><b>Target: 0:20</b></p><p>Introduce the team in one sentence.</p><p><b>Time per person</b> (main talk 19:45):<br>Aiden 5:35 (slides 1, 2, 6, 7, 12, 13)<br>Patrick 4:55 (slides 3, 4, 9, 16, 17)<br>Jiya 4:35 (slides 5, 8, 10, 11, 14)<br>Justin 4:40 (slides 15 demo 4:30, 18)</p></div>
+  <div class="notes"><p><b>Target: 0:20</b></p><p>Introduce the team in one sentence.</p><p><b>Time per person</b> (main talk 20:30):<br>Aiden 5:35 (slides 1, 2, 6, 7, 14, 15)<br>Patrick 5:40 (slides 3, 4, 9, 10, 11, 18, 19)<br>Jiya 4:35 (slides 5, 8, 12, 13, 16)<br>Justin 4:40 (slides 17 demo 4:30, 20)</p></div>
 </section>
 
 <!-- 2 -->
@@ -352,7 +352,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
   </div>
   <div class="callline r" style="--d:7">Simulation tools exist, but we didn’t find a tool that combines decoding, simulation, security rules, a checked plain-English explanation, and an auditable review record for voters.</div>
   <div class="notes">
-    <p><b>Target: 0:45</b></p>
+    <p><b>Target: 0:25</b></p>
     <p>Tally: <a target="_blank" rel="noopener" href="https://ethereum.org/developers/tools/tally/">ethereum.org listing</a> · proposal simulations (beta, run through the Tenderly Simulator API, impersonating the timelock): <a target="_blank" rel="noopener" href="https://docs.tally.xyz/knowledge-base/proposals/creating-proposals">Tally docs</a></p>
     <p>Snapshot: <a target="_blank" rel="noopener" href="https://docs.tally.xyz/user-guides/governance-frameworks/snapshot-polls/">Tally docs on Snapshot</a> · <a target="_blank" rel="noopener" href="https://ethereum.org/developers/tools/snapshot/">ethereum.org listing</a></p>
     <p>Tenderly: <a target="_blank" rel="noopener" href="https://docs.tenderly.co/simulations/overview">Simulations overview</a> · <a target="_blank" rel="noopener" href="https://docs.tenderly.co/api-reference/simulator/simulate-transaction.md">Simulate transaction API</a></p>
@@ -477,16 +477,54 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
   <div class="notes"><p><b>Target: 0:45</b></p></div>
 </section>
 
-<!-- 9 -->
+<!-- 9a -->
 <section class="slide" data-presenter="Patrick">
-  <div class="eyebrow r" style="--d:0">Pipeline · decoder + simulator</div>
-  <h1 class="r" style="--d:1">Step 1: What would actually happen?</h1>
+  <div class="eyebrow r" style="--d:0">Pipeline · decoder</div>
+  <h1 class="r" style="--d:1">Step 1a: Decode the raw calldata</h1>
+  <div class="body">
+    <div class="cols" style="grid-template-columns: 0.78fr 1.7fr; gap: 24px; align-items: start">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card acc r" style="--d:2;padding:14px 18px">
+          <div class="tag">Input</div>
+          <div class="xs"><b>The proposal:</b> <span class="mono">targets[]</span>, <span class="mono">values[]</span>, <span class="mono">calldatas[]</span></div>
+          <div class="xs muted" style="font-size:14px;margin-top:4px">(it also has a description, which the decoder ignores; the rules compare it later)</div>
+          <div class="xs" style="margin-top:8px"><b>The registry:</b> contract addresses, ABIs, role names, token decimals</div>
+        </div>
+        <div class="card soft r" style="--d:3;padding:14px 18px">
+          <div class="tag">Output</div>
+          <div class="xs">One readable action per call (function, named arguments, formatted amounts) + a list of <b>unsupported</b> calls with reasons</div>
+        </div>
+      </div>
+      <div class="card r" style="--d:4;padding:6px 14px">
+        <table class="t" style="font-size:17px">
+          <tr><th style="width:36%">Raw call (calldata)</th><th>Decoded action</th></tr>
+          <tr class="r" style="--d:5"><td class="mono" style="font-size:15px">0xa9059cbb…2540be400</td><td><span class="mono" style="font-size:15px">MockUSDC.transfer(to = grantee, value = <b>10,000 USDC</b>)</span><div class="xs muted" style="font-size:14px">raw 10000000000, shown with 6 decimals</div></td></tr>
+          <tr class="r" style="--d:6"><td class="mono" style="font-size:15px">0x69fe0e2d…00fa</td><td><span class="mono" style="font-size:15px">ProtocolConfig.setFee(newFee = 250)</span><div class="xs muted" style="font-size:14px">only token amounts are formatted; other values stay raw</div></td></tr>
+          <tr class="r" style="--d:7"><td class="mono" style="font-size:15px">0x2f2ff15d…15d34aaf…6a65</td><td><span class="mono" style="font-size:15px">ProtocolConfig.grantRole(<b>DEFAULT_ADMIN_ROLE</b>, <b>attacker</b>)</span></td></tr>
+          <tr class="r" style="--d:8"><td class="mono" style="font-size:15px;border-bottom:none">0x051b30bc</td><td style="border-bottom:none"><span class="red"><b>Unsupported:</b></span> <span class="mono" style="font-size:15px">unknown selector 0x051b30bc for ProtocolConfig</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="callline r" style="--d:10">Deterministic: same input, same output. Unknown means flagged, never guessed.</div>
+  <div class="notes">
+    <p><b>Target: 0:55</b></p>
+    <p>Inputs: the proposal’s <span class="mono">targets</span>, <span class="mono">values</span> and <span class="mono">calldatas</span>, plus the registry (<span class="mono">deployments.json</span> and the ABI files). Output: a list of decoded actions and a list of unsupported calls with reasons (<span class="mono">decode.ts</span>).</p>
+    <p>All four examples come from our own evidence files (DISGUISED, the 10,000 USDC grant, and UNKNOWN_SELECTOR). Only token <span class="mono">value</span>/<span class="mono">amount</span> arguments are formatted; the fee stays raw (250 = 2.5% is not interpreted by the decoder). An unlisted target or selector is reported as unsupported, which the UNKNOWN_ACTION rule picks up.</p>
+    <p>The decoder does not compare against the description. That is the AMOUNT_MISMATCH rule. The registry is trusted config that we wrote.</p>
+  </div>
+</section>
+
+<!-- 9b: simulator -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Pipeline · simulator</div>
+  <h1 class="r" style="--d:1">Step 1b: What would actually happen?</h1>
   <div class="body">
     <div class="cols" style="grid-template-columns: 1.12fr 1fr; gap: 36px; align-items: start">
       <ul class="b small">
-        <li class="r" style="--d:2">The <b>decoder</b> turns raw calldata into readable actions using each contract’s ABI: amounts with decimals, named accounts and roles</li>
-        <li class="r" style="--d:3">Unknown functions or addresses get <b>flagged, never guessed</b></li>
-        <li class="r" style="--d:4">The <b>simulator</b> snapshots the chain, runs the proposal as the timelock, records balance, allowance, role and voting power changes for the treasury, the proposer and every address in the proposal, then reverts the chain</li>
+        <li class="r" style="--d:2">The <b>simulator</b> takes the decoded actions, snapshots the chain, and runs the proposal as the timelock</li>
+        <li class="r" style="--d:3">It records balance, allowance, role and voting power changes for the treasury, the proposer and every address in the proposal, then <b>reverts the chain</b></li>
+        <li class="r" style="--d:4">Output: an evidence file of before/after changes, the input to the rules. Needs a running local node; without one, simulation is skipped</li>
       </ul>
       <div class="card risk r" style="--d:5">
         <div class="tag" style="display:flex;align-items:center;gap:8px"><span class="live"></span>Simulated: TREASURY_DRAIN</div>
@@ -499,7 +537,30 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
       </div>
     </div>
   </div>
-  <div class="notes"><p><b>Target: 1:00</b></p></div>
+  <div class="notes"><p><b>Target: 0:35</b></p></div>
+</section>
+
+<!-- 9c: Solidity alternative -->
+<section class="slide" data-presenter="Patrick">
+  <div class="eyebrow r" style="--d:0">Design alternative</div>
+  <h1 class="r" style="--d:1">Alternative: attach the Solidity source</h1>
+  <div class="body">
+    <div class="card r" style="--d:2;padding:6px 16px">
+      <table class="t" style="font-size:16px">
+        <tr><th style="width:17%"></th><th style="width:41%">Attach the code, regenerate, compare</th><th>Our decode + simulate</th></tr>
+        <tr class="r" style="--d:3"><td class="muted">How it works</td><td>Proposer publishes the code that generated the calldata. A voter reruns it: identical bytes = match</td><td>Decoder turns the raw calldata into actions; simulator runs it on a fork. No author needed</td></tr>
+        <tr class="r" style="--d:4"><td class="muted">Check proves</td><td>Only that this code produced these bytes. Nothing is executed</td><td>What changes if it runs: balances, roles, allowances, votes</td></tr>
+        <tr class="r" style="--d:5"><td class="muted">Doesn’t prove</td><td>That the code is safe or matches the description. It passes just the same if it contains <span class="mono" style="font-size:14px">grantRole(DEFAULT_ADMIN_ROLE, attacker)</span></td><td>That our registry is right (a wrong ABI gives a wrong decode), or that an unknown target is harmless (we flag it, not understand it)</td></tr>
+        <tr class="r" style="--d:6"><td class="muted">Who catches the grant</td><td>The voter, and only if they can read Solidity (or run a simulation, a separate step)</td><td>Automatic: PERMISSION_ESCALATION rule + simulated role change</td></tr>
+        <tr class="r" style="--d:7"><td class="muted" style="border-bottom:none">Trusts</td><td style="border-bottom:none">Compiler version and settings, reproducible build</td><td style="border-bottom:none">ABI registry, simulated chain state</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callline r" style="--d:9">Complementary: source checks the code, simulation shows the effects.</div>
+  <div class="notes">
+    <p><b>Target: 0:35</b></p>
+    <p>Calldata is just the function ID plus the arguments, encoded mechanically. Most proposers generate it with a UI or script rather than Solidity. If they publish the code that generated it, a voter reruns it and compares bytes. A match only proves that code made these bytes; nothing is executed, and an admin grant in the code would match too. So the voter has to be able to read the code (or simulate it separately) to catch it. It also needs the proposer to publish code, and the Governor can’t enforce the check on chain. Our approach works on any proposal and reports effects automatically, but depends on our ABI registry and chain state.</p>
+  </div>
 </section>
 
 <!-- 10 -->
@@ -672,7 +733,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
       <div class="step r" style="--d:6"><span class="n">5</span><span>An unauthorized submission <span class="red">rejected</span> by the contract</span></div>
     </div>
   </div>
-  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 20–24), and press <b>A</b> again to jump back here. Next talk slide is 16.</p></div>
+  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 22–26), and press <b>A</b> again to jump back here. Next talk slide is 18.</p></div>
 </section>
 
 <!-- 16 (was 21) -->
