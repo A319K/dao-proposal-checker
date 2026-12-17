@@ -3,7 +3,6 @@
 - `dao-checker-presentation.html`: the slide deck. Open it in a browser.
   - Arrow keys or space to move, N for speaker notes, F for fullscreen, T to switch theme, A to jump to the demo backup screenshots and back.
   - Print to PDF (Ctrl/Cmd+P) for the submitted version: one slide per page, notes hidden.
-- `old_presentation.html`: the deck as presented in class, before the changes made in response to feedback (decoder input/output examples, the Solidity-source comparison, and the on-chain vs. off-chain slides).
 - `scripts/`: each presenter's script (Aiden, Patrick, Jiya, Justin).
 - `screenshots/`: the demo backup screenshots the deck loads. Add these five files, taken from a fresh-chain run:
   - `01-dao-panel.png`: the dashboard's "The DAO" panel

@@ -859,7 +859,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
       <div class="step r" style="--d:6"><span class="n">5</span><span>An unauthorized submission <span class="red">rejected</span> by the contract</span></div>
     </div>
   </div>
-  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 24–28), and press <b>A</b> again to jump back here. Next talk slide is 20.</p></div>
+  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 25–29), and press <b>A</b> again to jump back here. Next talk slide is 20.</p></div>
 </section>
 
 <!-- 16 (was 21) -->
@@ -925,6 +925,25 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
   </div>
   <div class="foot r" style="--d:3">DAO Governance Proposal Security Checker · CS559 Fall 2026 · Boston University</div>
   <div class="notes"><p><b>Target: 0:10</b></p></div>
+</section>
+
+<!-- changes made after feedback -->
+<section class="slide" data-presenter="Added after feedback">
+  <div class="eyebrow r" style="--d:0">After the presentation</div>
+  <h1 class="r" style="--d:1">What we changed based on feedback</h1>
+  <div class="body">
+    <div class="card r" style="--d:2;padding:6px 16px">
+      <table class="t" style="font-size:16.5px">
+        <tr><th style="width:36%">Feedback</th><th>What we changed</th><th style="width:12%">Slide</th></tr>
+        <tr class="r" style="--d:3"><td>Clarify the decoder's inputs and outputs, with example input/output pairs</td><td>Split the decoder into its own slide: inputs (targets, values, calldatas + the ABI registry), outputs (decoded actions + unsupported calls), and four real calldata → decoded-action examples</td><td>9, 10</td></tr>
+        <tr class="r" style="--d:4"><td>Compare with requiring the proposal's Solidity code, so people can recompile and check consistency</td><td>Added a side-by-side comparison: what each approach proves, what it doesn't, who catches a hidden admin grant, and what each one trusts</td><td>11</td></tr>
+        <tr class="r" style="--d:5"><td>Make clear which components run on chain and what they receive from off-chain components</td><td>Added a diagram of every on-chain contract (with ReviewManager's interface) and every off-chain component, with arrows labeled by the data passed between them</td><td>16</td></tr>
+        <tr class="r" style="--d:6"><td style="border-bottom:none">Who runs the off-chain components, and why are they trusted?</td><td style="border-bottom:none">Added a table of where each part runs, who runs it, its input and output, and why it can be trusted, including the shared role keys as the weak point</td><td style="border-bottom:none">17</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callline r" style="--d:8">Everything else in the deck is as presented in class.</div>
+  <div class="notes"><p>Added after the in-class presentation, to point reviewers to the slides that respond to the feedback.</p></div>
 </section>
 
 <!-- appendix divider -->
