@@ -91,6 +91,7 @@ ul.b li::before { content: ""; position: absolute; left: 4px; top: .5em; width: 
 .pill .dot { width: 9px; height: 9px; border-radius: 3px; transform: rotate(45deg); }
 table.t { border-collapse: collapse; width: 100%; font-size: 21px; }
 table.t th, table.t td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t.tight td { padding: 7px 12px; }
 table.t th { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); font-weight: 600; }
 table.t tr.r td:first-child { color: var(--frame); font-weight: 600; }
 
@@ -285,7 +286,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
     <span class="pill"><span class="dot" style="background:#1f9bb5"></span>Justin <span class="role">· LLM explanation + dashboard</span></span>
   </div>
   <div class="foot r" style="--d:4">CS559 Blockchains and Their Applications · Fall 2026 · Boston University</div>
-  <div class="notes"><p><b>Target: 0:20</b></p><p>Introduce the team in one sentence.</p><p><b>Time per person</b> (main talk 20:30):<br>Aiden 5:35 (slides 1, 2, 6, 7, 14, 15)<br>Patrick 5:40 (slides 3, 4, 9, 10, 11, 18, 19)<br>Jiya 4:35 (slides 5, 8, 12, 13, 16)<br>Justin 4:40 (slides 17 demo 4:30, 20)</p></div>
+  <div class="notes"><p><b>Target: 0:20</b></p><p>Introduce the team in one sentence.</p><p><b>Time per person</b> :<br>Aiden (slides 1, 2, 6, 7, 14, 15, 16, 17)<br>Patrick (slides 3, 4, 9, 10, 11, 20, 21)<br>Jiya (slides 5, 8, 12, 13, 18)<br>Justin (slides 19 demo, 22)</p></div>
 </section>
 
 <!-- 2 -->
@@ -704,6 +705,131 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
 </section>
 
 <!-- 14 -->
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">System boundaries</div>
+  <h1 class="r" style="--d:1">What runs on chain, what runs off chain</h1>
+  <div class="body" style="display:flex;align-items:center;justify-content:center">
+    <svg viewBox="0 0 1180 500" width="950" role="img" aria-label="On-chain and off-chain components and the data passed between them">
+      <defs>
+        <marker id="mz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="mzA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkA" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <!-- zones -->
+      <g class="fade" style="--d:0">
+        <rect class="bx accf" x="0" y="0" width="1180" height="176" rx="16" style="stroke-width:1.5"/>
+        <text class="ta" x="16" y="25" font-size="15" font-weight="800" letter-spacing="1.5">ON CHAIN · smart contracts on Ethereum (a local Anvil chain in our demo)</text>
+        <rect class="bx mute" x="0" y="300" width="1180" height="200" rx="16"/>
+        <text class="tm" x="340" y="325" font-size="15" font-weight="800" letter-spacing="1.5">OFF CHAIN · run by the review operator (our server)</text>
+      </g>
+      <!-- on-chain boxes -->
+      <g text-anchor="middle">
+        <g class="pop" style="--d:1"><rect class="bx acc" x="16" y="38" width="200" height="124" rx="12"/>
+          <text class="t" x="116" y="72" font-size="19" font-weight="700">Governor</text>
+          <text class="tm mono" x="116" y="100" font-size="13.5">propose · castVote</text>
+          <text class="tm mono" x="116" y="120" font-size="13.5">state · queue · execute</text>
+          <text class="tm" x="116" y="146" font-size="13.5">stores proposals and votes</text></g>
+        <g class="pop" style="--d:2"><rect class="bx acc" x="232" y="38" width="220" height="124" rx="12"/>
+          <text class="t" x="342" y="72" font-size="19" font-weight="700">Timelock = treasury</text>
+          <text class="tm" x="342" y="100" font-size="13.5">1M USDC · 10 ETH · 50k GOV</text>
+          <text class="tm" x="342" y="120" font-size="13.5">holds the admin roles</text>
+          <text class="tm" x="342" y="146" font-size="13.5">runs passed proposals</text></g>
+        <g class="pop" style="--d:3"><rect class="bx acc" x="468" y="38" width="170" height="124" rx="12"/>
+          <text class="t" x="553" y="72" font-size="19" font-weight="700">Governed</text>
+          <text class="t" x="553" y="94" font-size="19" font-weight="700">contracts</text>
+          <text class="tm" x="553" y="122" font-size="13.5">GOV token, MockUSDC,</text>
+          <text class="tm" x="553" y="142" font-size="13.5">ProtocolConfig</text></g>
+        <g class="pop" style="--d:4"><rect class="bx accf" x="654" y="38" width="510" height="124" rx="12"/>
+          <text class="ta" x="909" y="70" font-size="20" font-weight="800">ReviewManager</text>
+          <text class="t mono" x="909" y="97" font-size="14">createReview · submitAnalysis · submitCheck</text>
+          <text class="t mono" x="909" y="118" font-size="14">submitExplanation · recordVerification · publish</text>
+          <text class="tm" x="909" y="146" font-size="13.5">stores hashes + status per review · checks the proposal exists · emits events</text></g>
+      </g>
+      <!-- on-chain internal arrows -->
+      <g class="ar fade" style="--d:5" marker-end="url(#mz)">
+        <line x1="217" y1="100" x2="229" y2="100"/><line x1="453" y1="100" x2="465" y2="100"/>
+      </g>
+      <!-- off-chain boxes -->
+      <g text-anchor="middle" font-size="18" font-weight="700">
+        <g class="pop" style="--d:6"><rect class="bx acc" x="16" y="338" width="150" height="60" rx="12"/><text class="t" x="91" y="374">Decoder</text></g>
+        <g class="pop" style="--d:6"><rect class="bx acc" x="182" y="338" width="150" height="60" rx="12"/><text class="t" x="257" y="374">Simulator</text></g>
+        <g class="pop" style="--d:7"><rect class="bx acc" x="348" y="338" width="150" height="60" rx="12"/><text class="t" x="423" y="374">Rules</text></g>
+        <g class="pop" style="--d:7"><rect class="bx acc" x="514" y="338" width="150" height="60" rx="12"/><text class="t" x="589" y="374">LLM explainer</text></g>
+        <g class="pop" style="--d:8"><rect class="bx acc" x="680" y="338" width="150" height="60" rx="12"/><text class="t" x="755" y="374">Verifier</text></g>
+        <g class="pop" style="--d:8"><rect class="bx accf" x="880" y="338" width="240" height="60" rx="12"/><text class="ta" x="1000" y="363">Review recorder</text><text class="tm" x="1000" y="386" font-size="13.5" font-weight="500">holds the role keys</text></g>
+        <g class="pop" style="--d:9"><rect class="bx" x="16" y="448" width="316" height="42" rx="10"/><text class="t" x="174" y="475" font-size="15" font-weight="600">Artifact folder: the full JSON files</text></g>
+        <g class="pop" style="--d:9"><rect class="bx risk" x="514" y="448" width="150" height="42" rx="10"/><text class="tr" x="589" y="475" font-size="15">OpenAI API</text></g>
+        <g class="pop" style="--d:9"><rect class="bx" x="880" y="448" width="284" height="42" rx="10"/><text class="t" x="1022" y="475" font-size="15" font-weight="600">Dashboard (browser)</text></g>
+      </g>
+      <!-- off-chain pipeline arrows -->
+      <g class="ar fade" style="--d:8" marker-end="url(#mz)">
+        <line x1="167" y1="368" x2="179" y2="368"/><line x1="333" y1="368" x2="345" y2="368"/>
+        <line x1="499" y1="368" x2="511" y2="368"/><line x1="665" y1="368" x2="677" y2="368"/>
+      </g>
+      <!-- bus to recorder + artifact folder -->
+      <g class="fade" style="--d:10">
+        <g class="ard" marker-end="url(#mzA)">
+          <path d="M91,399 V420 M257,399 V420 M423,399 V420 M589,399 V420 M755,399 V420 M91,420 H1000 V401"/>
+          <line x1="174" y1="420" x2="174" y2="445"/>
+        </g>
+        <rect class="bx white" x="842" y="410" width="0" height="0"/>
+        <text class="ta" x="840" y="438" font-size="13.5" font-weight="700" text-anchor="middle">each output file is saved, then hashed (keccak256)</text>
+      </g>
+      <!-- OpenAI <-> LLM -->
+      <g class="fade" style="--d:10">
+        <line class="ar" x1="589" y1="401" x2="589" y2="446" marker-start="url(#mz)" marker-end="url(#mz)" style="stroke:var(--red-solid)"/>
+        <text class="tr" x="672" y="472" font-size="13" text-anchor="start">evidence + warnings → report</text>
+      </g>
+      <!-- cross-boundary arrows -->
+      <g class="fade" style="--d:11">
+        <line class="ar" x1="91" y1="163" x2="91" y2="335" marker-end="url(#mz)"/>
+        <line class="ar" x1="300" y1="163" x2="300" y2="335" marker-start="url(#mz)" marker-end="url(#mz)"/>
+        <line class="ard" x1="1000" y1="335" x2="1000" y2="165" marker-end="url(#mzA)"/>
+        <line class="ar" x1="1150" y1="163" x2="1150" y2="445" marker-end="url(#mz)"/>
+        <g font-size="14.5" font-weight="650" text-anchor="middle">
+          <rect class="bx white" x="18" y="214" width="146" height="48" rx="8"/><text class="t" x="91" y="234">proposal calls</text><text class="t" x="91" y="254">+ description</text>
+          <rect class="bx white" x="212" y="214" width="176" height="48" rx="8"/><text class="t" x="300" y="234">snapshot · run as</text><text class="t" x="300" y="254">timelock · revert</text>
+          <rect class="bx white" x="908" y="204" width="184" height="68" rx="8"/><text class="ta" x="1000" y="224">6 signed txs:</text><text class="ta" x="1000" y="244">reviewId + one hash</text><text class="ta" x="1000" y="264">(or pass/fail)</text>
+          <text class="t" x="1166" y="228" text-anchor="end" font-size="13.5"> </text>
+        </g>
+        <g font-size="13.5" font-weight="650" text-anchor="end">
+          <text class="t" x="1144" y="244">events</text>
+        </g>
+      </g>
+      <text class="tm fade" style="--d:12" x="430" y="246" font-size="15" text-anchor="start">Nothing goes on chain except hashes,</text>
+      <text class="tm fade" style="--d:12" x="430" y="266" font-size="15" text-anchor="start">statuses and pass/fail results.</text>
+    </svg>
+  </div>
+  <div class="callline r" style="--d:13">Analysis is off chain; each step sends only a signed 32-byte hash on chain.</div>
+  <div class="notes">
+    <p><b>On chain:</b> the Governor, the Timelock (which is also the treasury and the executor), the governed contracts (GOV, MockUSDC, ProtocolConfig) and ReviewManager. ReviewManager's interface is the six functions shown; it stores one hash per step, the status and the attempt count, checks that the proposal exists on the Governor, and emits events (ReviewCreated, ArtifactSubmitted, VerificationRecorded, StatusChanged).</p>
+    <p><b>Off chain:</b> the decoder, simulator, rules, LLM explainer and verifier, all run by the review operator. Each writes its output to a JSON file in the artifact folder. The review recorder hashes each file (keccak256 of the exact bytes) and sends it to ReviewManager from that step's role account: createReview (coordinator), submitAnalysis (account 6), submitCheck (7), submitExplanation (8), recordVerification (9), publish (coordinator).</p>
+    <p><b>Across the boundary:</b> the decoder reads the proposal's targets, values, calldatas and description. The simulator snapshots the local chain, impersonates the timelock, runs the calls and reverts, so nothing changes. The dashboard reads ReviewManager's events to show the review history. The only third party is the OpenAI API, which receives the evidence and warnings and returns a report that the verifier then checks.</p>
+  </div>
+</section>
+
+<section class="slide" data-presenter="Aiden">
+  <div class="eyebrow r" style="--d:0">Trust</div>
+  <h1 class="r" style="--d:1">Who runs each part, and why trust it?</h1>
+  <div class="body">
+    <div class="card r" style="--d:2;padding:6px 16px">
+      <table class="t tight" style="font-size:14.5px">
+        <tr><th style="width:19%">Component</th><th style="width:15%">Runs where · by whom</th><th style="width:22%">Input → output</th><th>Why trust it, and what if it's wrong</th></tr>
+        <tr class="r" style="--d:3"><td>Governor, Timelock, tokens, ProtocolConfig</td><td>On chain · every Ethereum node</td><td>Proposals and votes → executed calls</td><td>Public code every node re-executes; rules change only by vote</td></tr>
+        <tr class="r" style="--d:4"><td>ReviewManager</td><td>On chain · every Ethereum node</td><td>Role-signed hashes → status, history events</td><td>Enforces roles, order, write-once hashes and the 2-attempt limit; can't tell if a hashed file is correct</td></tr>
+        <tr class="r" style="--d:5"><td>Decoder, simulator, rules, verifier</td><td>Off chain · review operator</td><td>Proposal + chain state → JSON files</td><td>Deterministic: anyone can rerun them, hash the output and compare with the chain. A mismatch exposes the operator</td></tr>
+        <tr class="r" style="--d:6"><td>LLM explainer</td><td>Off chain · operator + OpenAI</td><td>Evidence + warnings → plain-English report</td><td>Not trusted: the verifier checks every claim; one retry, then a human</td></tr>
+        <tr class="r" style="--d:7"><td>Role keys</td><td>Off chain · operator</td><td>Sign each submission (accounts 0, 6–9)</td><td>Weak point: in our demo one operator holds every key. In a real DAO, independent operators get roles by vote</td></tr>
+        <tr class="r" style="--d:8"><td style="border-bottom:none">Human reviewer</td><td style="border-bottom:none">Off chain · Voter B (account 2)</td><td style="border-bottom:none">Twice-failed review → publish or close</td><td style="border-bottom:none">Accountable: the decision is on chain under their address</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callline r" style="--d:10">Trust comes from rerunnable checks and a public record, not from trusting the server.</div>
+  <div class="notes">
+    <p>The contract proves who submitted each result, in what order, and that the results haven't changed since. It cannot prove the off-chain analysis is right. That is why the deterministic steps can be rerun and checked against the hashes on chain, and why the LLM's output is never trusted without the verifier.</p>
+    <p>The remaining trust assumption is the operator who holds the role keys. In this project that is our server, and the deployer assigned the roles. A production version would let the DAO grant the roles by vote to several independent operators, so no single party controls every step.</p>
+  </div>
+</section>
+
 <section class="slide" data-presenter="Jiya">
   <div class="eyebrow r" style="--d:0">Evaluation</div>
   <h1 class="r" style="--d:1">Evaluation results</h1>
@@ -733,7 +859,7 @@ body.show-notes #hud { bottom: calc(30vh + 12px); }
       <div class="step r" style="--d:6"><span class="n">5</span><span>An unauthorized submission <span class="red">rejected</span> by the contract</span></div>
     </div>
   </div>
-  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 22–26), and press <b>A</b> again to jump back here. Next talk slide is 18.</p></div>
+  <div class="notes"><p><b>Target: 4:30</b></p><p>If anything breaks, press <b>A</b> to jump to the appendix (demo backup screenshots, slides 24–28), and press <b>A</b> again to jump back here. Next talk slide is 20.</p></div>
 </section>
 
 <!-- 16 (was 21) -->
